@@ -34,13 +34,17 @@ public class AutonPath extends LinearOpMode {
 
     Subsystems subsystems;
 
-    public void resetSubsystems() {
+    public void resetSubsystems() { // resets all hardware to a "zero" position (no expansion)
         subsystems = new Subsystems(hardwareMap); // needs update
         if (subsystems.resetMaster()) {
             telemetry.addData("Reset?", "Yes");
         } else {
             telemetry.addData("Reset?", "No");
         }
+    }
+
+    public void resetOdometry() { // recalibrates odometry pods, pinpoint, and Limelight
+
     }
 
     // Autonomous routine
@@ -65,6 +69,7 @@ public class AutonPath extends LinearOpMode {
         follower.update();
 
         waitForStart();
+        resetOdometry();
         schedule(autoRoutine());
 
         while (opModeIsActive()) {
