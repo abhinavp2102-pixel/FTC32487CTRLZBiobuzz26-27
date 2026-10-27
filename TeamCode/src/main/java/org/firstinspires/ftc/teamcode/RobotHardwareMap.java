@@ -1,0 +1,58 @@
+package org.firstinspires.ftc.teamcode;
+
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
+
+public class RobotHardwareMap {
+    // Define your hardware components
+
+    public DcMotor leftFrontDrive = null;
+    public DcMotor leftBackDrive = null;
+    public DcMotor rightFrontDrive = null;
+    public DcMotor rightBackDrive = null;
+
+    public DcMotorEx intake = null;
+    public DcMotorEx shooter = null;
+    public DcMotorEx transfer = null;
+
+    // Local copy of the hardware map
+    private HardwareMap hwMap = null;
+
+    // Constructor (can be left empty)
+    public RobotHardwareMap() {}
+    // Initialize the hardware
+    public void init(HardwareMap ahwMap) {
+        hwMap = ahwMap;
+
+        // Define and Initialize Motors/Servos using the configuration names
+
+        leftFrontDrive = hwMap.get(DcMotor.class, "left_front_drive");
+        leftBackDrive = hwMap.get(DcMotor.class, "left_back_drive");
+        rightFrontDrive = hwMap.get(DcMotor.class, "right_front_drive");
+        rightBackDrive = hwMap.get(DcMotor.class, "right_back_drive");
+
+        intake = hwMap.get(DcMotorEx.class, "intake");
+        shooter = hwMap.get(DcMotorEx.class, "shooter");
+        transfer = hwMap.get(DcMotorEx.class, "transfer");
+
+        // Set motor directions
+        leftFrontDrive.setDirection(DcMotor.Direction.FORWARD);
+        leftBackDrive.setDirection(DcMotor.Direction.FORWARD);
+        rightFrontDrive.setDirection(DcMotor.Direction.REVERSE);
+        rightBackDrive.setDirection(DcMotor.Direction.REVERSE);
+
+        // Set all motors to zero power
+        leftFrontDrive.setPower(0);
+        leftBackDrive.setPower(0);
+        rightFrontDrive.setPower(0);
+        rightBackDrive.setPower(0);
+        intake.setPower(0);
+        shooter.setPower(0);
+        transfer.setPower(0);
+
+        // Set motor run modes (optional) - add other motors later
+        shooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+    }
+}

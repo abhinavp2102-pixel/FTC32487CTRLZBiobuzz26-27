@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.OpModes.Autonomous;
 
 import static com.pedropathing.api.Paths.*;
 
+import org.firstinspires.ftc.teamcode.OpModeStorage;
+import org.firstinspires.ftc.teamcode.RobotHardwareMap;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 import com.pedropathing.api.PoseFactory;
@@ -18,7 +20,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.teamcode.Subsystems;
 
 @Autonomous(name = "AutoPath", group = "Autonomous")
-public class AutonPath extends LinearOpMode {
+public class    AutonPath extends LinearOpMode {
 
     private Follower follower;
 
@@ -32,10 +34,11 @@ public class AutonPath extends LinearOpMode {
     private final Pose point4 = poseFactory.of(47, 125, 90);
     private final Pose point5 = poseFactory.of(58, 123, 270);
 
-    Subsystems subsystems;
+    private RobotHardwareMap robot; // contains all motors and servos
+    Subsystems subsystems; // uses hardware map to form each subsystem
 
     public void resetSubsystems() { // resets all hardware to a "zero" position (no expansion)
-        subsystems = new Subsystems(hardwareMap); // needs update
+        subsystems = new Subsystems(robot); // needs update
         if (subsystems.resetMaster()) {
             telemetry.addData("Reset?", "Yes");
         } else {
@@ -62,6 +65,9 @@ public class AutonPath extends LinearOpMode {
     @Override
     public void runOpMode() {
 
+        robot = new RobotHardwareMap();
+        robot.init(hardwareMap);
+
         resetSubsystems(); // resets all subsystems to zero before auton
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
@@ -72,7 +78,7 @@ public class AutonPath extends LinearOpMode {
         resetOdometry();
         schedule(autoRoutine());
 
-        while (opModeIsActive()) {
+        while (opModeIsActive() && !isStopRequested()) {
             follower.update();
             Scheduler.execute();
 
@@ -83,11 +89,18 @@ public class AutonPath extends LinearOpMode {
             if (follower.currentPath() != null) {
                 telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
                 telemetry.addData("Path number", follower.pathIndex());
+                telemetry.addData("Follower Mode", follower.mode());
             }
 
             telemetry.update();
         }
+
+        // save current position in OpModeStorage file to be used in TeleOp
+        OpModeStorage.autonomousEndPose = follower.pose();
+
     }
+
+
 
     public Path collectBalls1() { // go to balls on the start side on the field (start intake before)
         return line(shootingPoint1, point1).constant(point1);
