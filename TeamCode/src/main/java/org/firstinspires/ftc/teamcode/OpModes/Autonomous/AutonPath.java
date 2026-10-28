@@ -20,12 +20,13 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.teamcode.Subsystems;
 
 @Autonomous(name = "AutoPath", group = "Autonomous")
-public class    AutonPath extends LinearOpMode {
+public class AutonPath extends LinearOpMode {
 
     private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
+    // *IMPORTANT* pedro docs says this is incorrect, visualizer values are below
     private final Pose point1 = poseFactory.of(9, 9, 90);
     private final Pose shootingPoint1 = poseFactory.of(58, 9, 90);
     private final Pose point2 = poseFactory.of(94, 15, 270);
@@ -38,7 +39,6 @@ public class    AutonPath extends LinearOpMode {
     Subsystems subsystems; // uses hardware map to form each subsystem
 
     public void resetSubsystems() { // resets all hardware to a "zero" position (no expansion)
-        subsystems = new Subsystems(robot); // needs update
         if (subsystems.resetMaster()) {
             telemetry.addData("Reset?", "Yes");
         } else {
@@ -53,21 +53,28 @@ public class    AutonPath extends LinearOpMode {
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
+                // shoot and start intake
                 follow(follower, collectBalls1()),
                 follow(follower, shoot1()),
+                // shoot
                 follow(follower, collectFlowerBalls1()),
+                // use any flower intake strat
                 follow(follower, shoot2()),
+                // shoot
                 follow(follower, collectFlowerBalls2()),
+                // use any flower intake strat
                 follow(follower, shoot3())
+                // shoot
         );
     }
 
     @Override
     public void runOpMode() {
 
-        robot = new RobotHardwareMap();
+        robot = new RobotHardwareMap(); // gets all hardware ez access
         robot.init(hardwareMap);
 
+        subsystems = new Subsystems(robot); // stores hardware into class with commands
         resetSubsystems(); // resets all subsystems to zero before auton
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
