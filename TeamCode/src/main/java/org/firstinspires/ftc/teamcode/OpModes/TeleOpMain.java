@@ -30,6 +30,11 @@ public class TeleOpMain extends OpMode {
         }
     }
 
+    private double convertRPM(double value) {
+        double newvalue = (value/60.0)*28; // take target RPM, divide by 60 for secs, then multiply by 28 for ticks
+        return newvalue;
+    }
+
     @Override
     public void init() {
 
@@ -41,6 +46,7 @@ public class TeleOpMain extends OpMode {
         resetSubsystems();
 
         follower.setPose(OpModeStorage.autonomousEndPose); // sets position to end of auton
+        Scheduler.reset();
         follower.update();
     }
 
@@ -55,17 +61,18 @@ public class TeleOpMain extends OpMode {
         );
 
         if (gamepad1.aWasPressed()) {
-            Scheduler.schedule(subsystems.intake.on());
+            Scheduler.schedule(subsystems.intakeOn());
         }
 
         if (gamepad1.bWasPressed()) {
-            Scheduler.schedule(subsystems.transfer.on());
+            Scheduler.schedule(subsystems.transferOn());
         }
 
         if (gamepad1.rightBumperWasPressed()) {
-            Scheduler.schedule(subsystems.outtake.on(1720));
+            Scheduler.schedule(subsystems.shooterOn(convertRPM(1720)));
         }
 
+        Scheduler.execute();
         follower.update();
     }
 }

@@ -9,69 +9,65 @@ import static com.pedropathing.ivy.commands.Commands.*;
 public class Subsystems { // fill out all subsystems
 
     private final RobotHardwareMap robot;
-    public Intake intake;
-    public Outtake outtake;
-    public Transfer transfer;
-    public Limelight limelight;
 
     public Subsystems (RobotHardwareMap robot){
         this.robot = robot;
     }
 
     public boolean resetMaster () {
-        intake.off();
-        outtake.off();
-        limelight.reset(); // change limelight to commands
-        transfer.off();
+        intakeOff();
+        shooterOff();
+        limelightReset();
+        blockerReset();
+        transferOff();
 
         return true;
     }
-    public class Intake {
-        RobotHardwareMap motors;
-        public Intake (RobotHardwareMap robot) {
-            motors=robot;
-        }
-        public Command on() {
-            return Command.build()
-                    .setStart(() -> motors.intake.setPower(1));
-        }
-        public Command off() {
-            return Command.build()
-                    .setStart(() -> motors.intake.setPower(0));
-        }
+
+    // *INTAKE*
+    public Command intakeOn() {
+        return Command.build()
+                .setStart(() -> robot.intake.setPower(1));
     }
-    public class Outtake {
-        RobotHardwareMap motors;
-        public Outtake (RobotHardwareMap robot) {
-            motors=robot;
-        }
-        public Command on(double target) {
-            return Command.build()
-                    .setStart(() -> motors.shooter.setVelocity(28*target)); // 28 ticks per rotation
-        }
-        public Command off() {
-            return Command.build()
-                    .setStart(() -> motors.shooter.setVelocity(0));
-        }
+    public Command intakeReverse() {
+        return Command.build()
+                .setStart(() -> robot.intake.setPower(-1));
     }
-    public class Transfer {
-        RobotHardwareMap motors;
-        public Transfer (RobotHardwareMap robot) {
-            motors=robot;
-        }
-        public Command on() {
-            return Command.build()
-                    .setStart(() -> motors.transfer.setPower(1));
-        }
-        public Command off() {
-            return Command.build()
-                    .setStart(() -> motors.transfer.setPower(0));
-        }
+    public Command intakeOff() {
+        return Command.build()
+                .setStart(() -> robot.intake.setPower(0));
     }
-    public class Limelight {
-        public void reset () {
-            // add servos
-        }
+
+    // *SHOOTER*
+    public Command shooterOn(double target) {
+        return Command.build()
+                .setStart(() -> robot.shooter.setVelocity(28*target)); // 28 ticks per rotation
+    }
+    public Command shooterOff() {
+        return Command.build()
+                .setStart(() -> robot.shooter.setVelocity(0));
+    }
+
+    // *TRANSFER*
+    public Command transferOn() {
+        return Command.build()
+                .setStart(() -> robot.transfer.setPower(1));
+    }
+    public Command transferOff() {
+        return Command.build()
+                .setStart(() -> robot.transfer.setPower(0));
+    }
+
+    // *LIMELIGHT SERVO*
+    public Command limelightReset () {
+        return Command.build()
+                .setStart(() -> robot.limelightServo.setPosition(robot.limelightUp));
+    }
+
+    // *BLOCKER SERVO*
+    public Command blockerReset () {
+        return Command.build()
+                .setStart(() -> robot.blockerServo.setPosition(1));
     }
 
 }

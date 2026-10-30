@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
+
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -17,11 +18,18 @@ public class RobotHardwareMap {
     public DcMotorEx shooter = null;
     public DcMotorEx transfer = null;
 
+    public Servo limelightServo = null;
+    public double limelightUp = 0.65;
+    public double limelightDown = 0.35;
+
+    public Servo blockerServo = null;
+
     // Local copy of the hardware map
     private HardwareMap hwMap = null;
 
     // Constructor (can be left empty)
-    public RobotHardwareMap() {}
+    public RobotHardwareMap() {
+    }
     // Initialize the hardware
     public void init(HardwareMap ahwMap) {
         hwMap = ahwMap;
@@ -36,6 +44,8 @@ public class RobotHardwareMap {
         intake = hwMap.get(DcMotorEx.class, "intake");
         shooter = hwMap.get(DcMotorEx.class, "shooter");
         transfer = hwMap.get(DcMotorEx.class, "transfer");
+
+        limelightServo = hwMap.get(Servo.class, "limelight_servo");
 
         // Set motor directions
         leftFrontDrive.setDirection(DcMotor.Direction.FORWARD);
@@ -52,7 +62,13 @@ public class RobotHardwareMap {
         shooter.setPower(0);
         transfer.setPower(0);
 
+        // Set servos to ready position
+        limelightServo.setPosition(limelightUp);
+        blockerServo.setPosition(1); // *test*
+
         // Set motor run modes (optional) - add other motors later
         shooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+
+
     }
 }

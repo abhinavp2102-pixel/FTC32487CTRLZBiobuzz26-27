@@ -13,6 +13,7 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -50,21 +51,30 @@ public class AutonPath extends LinearOpMode {
 
     }
 
+    private double convertRPM(double value) {
+        double newvalue = (value/60.0)*28; // take target RPM, divide by 60 for secs, then multiply by 28 for ticks
+        return newvalue;
+    }
+
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                // shoot and start intake
+                subsystems.shooterOn(convertRPM(1720)), // 1720 rpm, not ticks
+                subsystems.intakeOn(),
                 follow(follower, collectBalls1()),
                 follow(follower, shoot1()),
-                // shoot
+                subsystems.transferOn(),
                 follow(follower, collectFlowerBalls1()),
+                subsystems.transferOff(),
                 // use any flower intake strat
                 follow(follower, shoot2()),
-                // shoot
+                subsystems.transferOn(),
                 follow(follower, collectFlowerBalls2()),
+                subsystems.transferOff(),
                 // use any flower intake strat
-                follow(follower, shoot3())
-                // shoot
+                follow(follower, shoot3()),
+                subsystems.transferOn(),
+                subsystems.shooterOff()
         );
     }
 
