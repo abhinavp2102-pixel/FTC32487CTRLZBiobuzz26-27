@@ -58,6 +58,17 @@ public class Subsystems { // fill out all subsystems
                 .setStart(() -> robot.transfer.setPower(0));
     }
 
+    // *BLOCKER SERVO*
+    public Command blockTurret() {
+        return Command.build()
+                .setStart(() -> robot.blockerServo.setPosition(robot.blockPos));
+    }
+
+    public Command openTurret() {
+        return Command.build()
+                .setStart(() -> robot.blockerServo.setPosition(robot.openPos));
+    }
+
     // *LIMELIGHT SERVO*
     public Command limelightReset () {
         return Command.build()

@@ -23,6 +23,9 @@ public class RobotHardwareMap {
     public double limelightDown = 0.35;
 
     public Servo blockerServo = null;
+    public double blockPos = 0.5;
+    public double openPos = 0.75;
+    public Servo hoodServo = null;
 
     // Local copy of the hardware map
     private HardwareMap hwMap = null;
@@ -46,6 +49,8 @@ public class RobotHardwareMap {
         transfer = hwMap.get(DcMotorEx.class, "transfer");
 
         limelightServo = hwMap.get(Servo.class, "limelight_servo");
+        blockerServo = hwMap.get(Servo.class, "blocker_servo");
+        hoodServo = hwMap.get(Servo.class, "hood_servo");
 
         // Set motor directions
         leftFrontDrive.setDirection(DcMotor.Direction.FORWARD);
@@ -65,6 +70,7 @@ public class RobotHardwareMap {
         // Set servos to ready position
         limelightServo.setPosition(limelightUp);
         blockerServo.setPosition(1); // *test*
+        hoodServo.setPosition(1); // *test*
 
         // Set motor run modes (optional) - add other motors later
         shooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);

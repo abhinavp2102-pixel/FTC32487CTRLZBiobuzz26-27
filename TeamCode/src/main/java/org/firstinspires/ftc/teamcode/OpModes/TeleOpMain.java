@@ -60,16 +60,32 @@ public class TeleOpMain extends OpMode {
                 follower.pose().heading()
         );
 
-        if (gamepad1.aWasPressed()) {
+        if (gamepad1.aWasPressed()) {;
             Scheduler.schedule(subsystems.intakeOn());
         }
 
-        if (gamepad1.bWasPressed()) {
+        if (gamepad1.bWasPressed()) {;
+            Scheduler.schedule(subsystems.intakeOff());
+        }
+
+        if (gamepad1.xWasPressed()) {
             Scheduler.schedule(subsystems.transferOn());
+        }
+
+        if (gamepad1.yWasPressed()) {
+            Scheduler.schedule(subsystems.transferOff());
         }
 
         if (gamepad1.rightBumperWasPressed()) {
             Scheduler.schedule(subsystems.shooterOn(convertRPM(1720)));
+        }
+
+        if (gamepad1.dpadUpWasPressed()) {
+            Scheduler.schedule(subsystems.openTurret());
+        }
+
+        if (gamepad1.dpadDownWasPressed()) {
+            Scheduler.schedule(subsystems.blockTurret());
         }
 
         Scheduler.execute();
