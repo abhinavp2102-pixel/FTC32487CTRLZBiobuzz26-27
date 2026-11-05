@@ -76,7 +76,7 @@ public class TeleOpMain extends OpMode {
             Scheduler.schedule(subsystems.transferOff());
         }
 
-        if (gamepad1.rightBumperWasPressed()) {
+        if (gamepad1.dpadRightWasPressed()) {
             Scheduler.schedule(subsystems.shooterOn(convertRPM(1720)));
         }
 
@@ -86,6 +86,14 @@ public class TeleOpMain extends OpMode {
 
         if (gamepad1.dpadDownWasPressed()) {
             Scheduler.schedule(subsystems.blockTurret());
+        }
+
+        if (gamepad1.rightBumperWasPressed()) {
+            Scheduler.schedule(subsystems.shoot());
+        }
+
+        if (gamepad1.leftBumperWasPressed()) {
+            Scheduler.schedule(subsystems.stopShoot());
         }
 
         Scheduler.execute();

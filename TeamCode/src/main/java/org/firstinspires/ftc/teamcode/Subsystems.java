@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import com.pedropathing.ivy.Command;
 import static com.pedropathing.ivy.commands.Commands.*;
+import static com.pedropathing.ivy.groups.Groups.sequential;
 
 
 public class Subsystems { // fill out all subsystems
@@ -18,7 +19,7 @@ public class Subsystems { // fill out all subsystems
         intakeOff();
         shooterOff();
         limelightReset();
-        blockerReset();
+        blockTurret();
         transferOff();
 
         return true;
@@ -75,10 +76,22 @@ public class Subsystems { // fill out all subsystems
                 .setStart(() -> robot.limelightServo.setPosition(robot.limelightUp));
     }
 
-    // *BLOCKER SERVO*
-    public Command blockerReset () {
-        return Command.build()
-                .setStart(() -> robot.blockerServo.setPosition(1));
+    // *COMPOUND COMMANDS*
+
+    public Command shoot() {
+        return sequential(
+           openTurret(),
+           waitMs(500),
+           transferOn()
+        );
+    }
+
+    public Command stopShoot() {
+        return sequential(
+                transferOff(),
+                waitMs(500),
+                blockTurret()
+        );
     }
 
 }

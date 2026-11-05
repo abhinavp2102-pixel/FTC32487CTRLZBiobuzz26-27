@@ -16,6 +16,7 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import static com.pedropathing.ivy.pedro.PedroCommands.hold;
+import static com.pedropathing.ivy.commands.Commands.*;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -59,21 +60,27 @@ public class AutonPath extends LinearOpMode {
     public Command autoRoutine() {
         return sequential(
                 subsystems.shooterOn(convertRPM(1720)), // 1720 rpm, not ticks
-                subsystems.transferOn(),
+                subsystems.shoot(),
+                waitMs(1000),
+                subsystems.stopShoot(),
                 subsystems.intakeOn(),
                 follow(follower, collectBalls1()),
                 follow(follower, shoot1()),
-                subsystems.transferOn(),
+                subsystems.shoot(),
+                waitMs(1000),
                 follow(follower, collectFlowerBalls1()),
-                subsystems.transferOff(),
+                subsystems.stopShoot(),
                 turnTo(follower,collectFlowerBalls1().endPose().x(),collectFlowerBalls1().endPose().y(),45),
                 follow(follower, shoot2()),
-                subsystems.transferOn(),
+                subsystems.shoot(),
+                waitMs(1000),
                 follow(follower, collectFlowerBalls2()),
-                subsystems.transferOff(),
+                subsystems.stopShoot(),
                 turnTo(follower,collectFlowerBalls1().endPose().x(),collectFlowerBalls1().endPose().y(),45),
                 follow(follower, shoot3()),
-                subsystems.transferOn(),
+                subsystems.shoot(),
+                waitMs(1000),
+                subsystems.stopShoot(),
                 subsystems.shooterOff()
         );
     }
