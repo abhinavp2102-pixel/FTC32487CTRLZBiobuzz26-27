@@ -99,7 +99,7 @@ public class AutonPath extends LinearOpMode {
         follower.update();
 
         waitForStart();
-        resetOdometry();
+        resetOdometry(); // currently empty
         schedule(autoRoutine());
 
         while (opModeIsActive() && !isStopRequested()) {
