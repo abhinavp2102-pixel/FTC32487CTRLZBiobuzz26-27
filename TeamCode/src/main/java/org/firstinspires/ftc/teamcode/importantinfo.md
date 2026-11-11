@@ -6,4 +6,6 @@ Limelight servo positions are currently random spots, needs testing.
 
 Shooter motor is running using encoder, all other motors are without encoder.
 
-Current Version is not ready.
+Autonomous positions are not tested and may not be correct.
+
+Current Version is not tested but should work as intended.

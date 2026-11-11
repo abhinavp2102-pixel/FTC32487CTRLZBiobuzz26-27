@@ -1,6 +1,4 @@
-package org.firstinspires.ftc.teamcode;
-
-import com.qualcomm.robotcore.hardware.HardwareMap;
+package org.firstinspires.ftc.teamcode.RobotCoreClasses;
 
 import com.pedropathing.ivy.Command;
 import static com.pedropathing.ivy.commands.Commands.*;
@@ -16,12 +14,10 @@ public class Subsystems { // fill out all subsystems
     }
 
     public boolean resetMaster () {
-        intakeOff();
-        shooterOff();
-        limelightReset();
-        blockTurret();
-        transferOff();
-
+        robot.intake.setPower(0);
+        robot.shooter.setPower(0);
+        robot.transfer.setPower(0);
+        robot.blockerServo.setPosition(robot.blockPos);
         return true;
     }
 

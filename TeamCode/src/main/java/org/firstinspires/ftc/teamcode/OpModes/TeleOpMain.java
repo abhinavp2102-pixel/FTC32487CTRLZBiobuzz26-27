@@ -8,9 +8,9 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.ManualDrive;
 
-import org.firstinspires.ftc.teamcode.OpModeStorage;
-import org.firstinspires.ftc.teamcode.RobotHardwareMap;
-import org.firstinspires.ftc.teamcode.Subsystems;
+import org.firstinspires.ftc.teamcode.RobotCoreClasses.OpModeStorage;
+import org.firstinspires.ftc.teamcode.RobotCoreClasses.RobotHardwareMap;
+import org.firstinspires.ftc.teamcode.RobotCoreClasses.Subsystems;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @TeleOp(name = "TeleOp Main", group = "TeleOp")

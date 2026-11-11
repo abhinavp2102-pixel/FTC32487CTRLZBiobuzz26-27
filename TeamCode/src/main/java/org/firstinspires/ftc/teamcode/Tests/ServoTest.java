@@ -1,7 +1,10 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.Tests;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+
+import org.firstinspires.ftc.teamcode.RobotCoreClasses.RobotHardwareMap;
+import org.firstinspires.ftc.teamcode.RobotCoreClasses.Subsystems;
 
 @TeleOp(name = "ServoTest", group="TeleOp")
 public class ServoTest extends OpMode { // temporary file to test servo positions

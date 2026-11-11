@@ -2,8 +2,8 @@ package org.firstinspires.ftc.teamcode.OpModes.Autonomous;
 
 import static com.pedropathing.api.Paths.*;
 
-import org.firstinspires.ftc.teamcode.OpModeStorage;
-import org.firstinspires.ftc.teamcode.RobotHardwareMap;
+import org.firstinspires.ftc.teamcode.RobotCoreClasses.OpModeStorage;
+import org.firstinspires.ftc.teamcode.RobotCoreClasses.RobotHardwareMap;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 import com.pedropathing.api.PoseFactory;
@@ -20,7 +20,7 @@ import static com.pedropathing.ivy.commands.Commands.*;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import org.firstinspires.ftc.teamcode.Subsystems;
+import org.firstinspires.ftc.teamcode.RobotCoreClasses.Subsystems;
 
 @Autonomous(name = "AutoPath", group = "Autonomous")
 public class AutonPath extends LinearOpMode {
@@ -51,35 +51,30 @@ public class AutonPath extends LinearOpMode {
 
     }
 
-    private double convertRPM(double value) {
-        // take target RPM, divide by 60 for secs, then multiply by 28 for ticks
-        return (value/60.0)*28;
-    }
-
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                subsystems.shooterOn(convertRPM(1720)), // 1720 rpm, not ticks
+                subsystems.shooterOn(1720), // 1720 rpm, not ticks
                 subsystems.shoot(),
-                waitMs(1000),
+                waitMs(3000),
                 subsystems.stopShoot(),
                 subsystems.intakeOn(),
                 follow(follower, collectBalls1()),
                 follow(follower, shoot1()),
                 subsystems.shoot(),
-                waitMs(1000),
+                waitMs(3000),
                 follow(follower, collectFlowerBalls1()),
                 subsystems.stopShoot(),
                 turnTo(follower,collectFlowerBalls1().endPose().x(),collectFlowerBalls1().endPose().y(),45),
                 follow(follower, shoot2()),
                 subsystems.shoot(),
-                waitMs(1000),
+                waitMs(3000),
                 follow(follower, collectFlowerBalls2()),
                 subsystems.stopShoot(),
                 turnTo(follower,collectFlowerBalls1().endPose().x(),collectFlowerBalls1().endPose().y(),45),
                 follow(follower, shoot3()),
                 subsystems.shoot(),
-                waitMs(1000),
+                waitMs(3000),
                 subsystems.stopShoot(),
                 subsystems.shooterOff()
         );
@@ -100,7 +95,7 @@ public class AutonPath extends LinearOpMode {
 
         waitForStart();
         resetOdometry(); // currently empty
-        schedule(autoRoutine());
+        schedule(autoRoutine()); // primary run command
 
         while (opModeIsActive() && !isStopRequested()) {
             follower.update();
