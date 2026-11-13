@@ -71,7 +71,7 @@ public class AutonPath extends LinearOpMode {
                 waitMs(3000),
                 follow(follower, collectFlowerBalls2()),
                 subsystems.stopShoot(),
-                turnTo(follower,collectFlowerBalls1().endPose().x(),collectFlowerBalls1().endPose().y(),45),
+                turnTo(follower,collectFlowerBalls1().endPose().x(),collectFlowerBalls2().endPose().y(),45),
                 follow(follower, shoot3()),
                 subsystems.shoot(),
                 waitMs(3000),
@@ -94,6 +94,7 @@ public class AutonPath extends LinearOpMode {
         follower.update();
 
         waitForStart();
+
         resetOdometry(); // currently empty
         schedule(autoRoutine()); // primary run command
 
