@@ -6,6 +6,7 @@ import org.firstinspires.ftc.teamcode.RobotCoreClasses.OpModeStorage;
 import org.firstinspires.ftc.teamcode.RobotCoreClasses.RobotHardwareMap;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
+import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
@@ -30,13 +31,11 @@ public class BasicAutonPath extends LinearOpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     // *IMPORTANT* pedro docs says this is incorrect, visualizer values are below
-    private final Pose point1 = poseFactory.of(9, 9, 90);
-    private final Pose shootingPoint1 = poseFactory.of(58, 9, 90);
-    private final Pose point2 = poseFactory.of(94, 15, 270);
-    private final Pose shootingPoint2 = poseFactory.of(58, 123, 270);
-    private final Pose shootingPoint2Control1 = poseFactory.of(59.2484, 47.6992, 0);
-    private final Pose point4 = poseFactory.of(47, 125, 90);
-    private final Pose point5 = poseFactory.of(58, 123, 270);
+    private final Pose start = poseFactory.of(54.775, 8.05, 90);
+    private final Pose shoot1 = poseFactory.of(58.5, 24, 90);
+    private final Pose parkStart = poseFactory.of(58.5, 24, 90);
+    private final Pose park = poseFactory.of(9, 97, 0);
+    private final Pose parkControl1 = poseFactory.of(22, 40, 0);
     Subsystems subsystems; // uses hardware map to form each subsystem
 
     public void resetSubsystems() { // resets all hardware to a "zero" position (no expansion)
@@ -55,15 +54,12 @@ public class BasicAutonPath extends LinearOpMode {
     public Command autoRoutine() {
         return sequential(
                 subsystems.shooterOn(1720), // 1720 rpm, not ticks
-                subsystems.shoot(),
-                waitMs(3000),
-                subsystems.stopShoot(),
-                subsystems.intakeOn(),
-                follow(follower, collectBalls1()),
                 follow(follower, shoot1()),
                 subsystems.shoot(),
                 waitMs(3000),
                 subsystems.stopShoot(),
+                subsystems.stopShoot(),
+                follow(follower, park()),
                 subsystems.shooterOff()
         );
     }
@@ -78,7 +74,7 @@ public class BasicAutonPath extends LinearOpMode {
         resetSubsystems(); // resets all subsystems to zero before auton
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
-        follower.setPose(shootingPoint1); // try and use limelight for proper positioning
+        follower.setPose(start); // try and use limelight for proper positioning
         follower.update();
 
         waitForStart();
@@ -110,31 +106,11 @@ public class BasicAutonPath extends LinearOpMode {
 
 
 
-    public Path collectBalls1() { // go to balls on the start side on the field (start intake before)
-        return line(shootingPoint1, point1).constant(point1);
+    public Path shoot1() {
+        return line(start, shoot1).constant(shoot1);
     }
 
-    public Path shoot1() { // return to starting position, which is shootPose
-        return line(point1, shootingPoint1).constant(shootingPoint1);
-    }
-
-    public Path collectFlowerBalls1() { // go to nearest flower
-        return line(shootingPoint1, point2).linear(shootingPoint1, point2);
-    }
-
-    public Path shoot2() { // curve to other side and shoot (may hit other robots)
-        return curve(point2, shootingPoint2Control1, shootingPoint2).constant(shootingPoint2);
-    }
-
-    public Path collectFlowerBalls2() { // go to nearest flower
-        return line(shootingPoint2, point4).linear(shootingPoint2, point4);
-    }
-
-    public Path shoot3() { // return to shooting pose
-        return line(point4, point5).linear(point4, point5);
-    }
-
-    public static Command turnTo(Follower follower, double x, double y, double degrees) {
-        return hold(follower, new Pose(x, y, Math.toRadians(degrees)));
+    public Path park() {
+        return curve(parkStart, parkControl1, park).linear(parkStart, park);
     }
 }
