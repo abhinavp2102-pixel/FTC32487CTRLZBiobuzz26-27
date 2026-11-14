@@ -28,13 +28,15 @@ import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.Servo;
 
 /*
  * This file includes a teleop (driver-controlled) file for the goBILDA® Robot in 3 Days for the
  * 2025-2026 FIRST® Tech Challenge season DECODE™!
  */
 
-@TeleOp(name = "DECODE Ri3D", group = "StarterBot")
+@TeleOp(name = "ManualTeleOp")
 //@Disabled
 public class DrivetrainManual extends OpMode {
     final double FEED_TIME_SECONDS = 0.80; //The feeder servos run this long when a shot is requested.
@@ -49,16 +51,34 @@ public class DrivetrainManual extends OpMode {
 
     private enum IntakeState {
         ON,
-        OFF;
+        OFF
     }
 
-    private IntakeState intakeState = IntakeState.OFF;
+    private final IntakeState intakeState = IntakeState.OFF;
 
     // Set up a variable for each drive wheel to save power level for telemetry
     double leftFrontPower;
     double rightFrontPower;
     double leftBackPower;
     double rightBackPower;
+
+    public DcMotorEx intake = null;
+    public DcMotorEx shooter = null;
+
+    private final boolean previousDpadUp = false;
+    private final boolean previousDpadDown = false;
+    private double targetVelocity;
+    public DcMotorEx transfer = null;
+
+    public Servo limelightServo = null;
+    public double limelightUp = 0.65;
+    public double limelightDown = 0.35;
+
+    public Servo blockerServo = null;
+    public double currentBlockerPos;
+    public double blockPos = 0.5;
+    public double openPos = 0.75;
+    public Servo hoodServo = null;
 
     /*
      * Code to run ONCE when the driver hits INIT
@@ -70,6 +90,14 @@ public class DrivetrainManual extends OpMode {
         rightFrontDrive = hardwareMap.get(DcMotor.class, "right_front_drive");
         leftBackDrive = hardwareMap.get(DcMotor.class, "left_back_drive");
         rightBackDrive = hardwareMap.get(DcMotor.class, "right_back_drive");
+
+        intake = hardwareMap.get(DcMotorEx.class, "intake");
+        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
+        transfer = hardwareMap.get(DcMotorEx.class, "transfer");
+
+        limelightServo = hardwareMap.get(Servo.class, "limelight_servo");
+        blockerServo = hardwareMap.get(Servo.class, "blocker_servo");
+        hoodServo = hardwareMap.get(Servo.class, "hood_servo");
 
         /*
          * To drive forward, most robots need the motor on one side to be reversed,
@@ -92,6 +120,17 @@ public class DrivetrainManual extends OpMode {
         rightFrontDrive.setZeroPowerBehavior(BRAKE);
         leftBackDrive.setZeroPowerBehavior(BRAKE);
         rightBackDrive.setZeroPowerBehavior(BRAKE);
+
+        intake.setPower(0);
+        shooter.setPower(0);
+        transfer.setPower(0);
+
+        limelightServo.setPosition(limelightUp);
+        blockerServo.setPosition(1); // *test*
+        hoodServo.setPosition(1); // *test*
+
+        // Set motor run modes (optional) - add other motors later
+        shooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
 
         /*
          * Tell the driver that initialization is complete.
@@ -121,6 +160,39 @@ public class DrivetrainManual extends OpMode {
 
         mecanumDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
 
+        if (gamepad1.dpad_up && !previousDpadUp) {
+            targetVelocity += 50;
+        }
+        if (gamepad1.dpad_down && !previousDpadDown) {
+            targetVelocity -= 50;
+        }
+
+        if (gamepad1.a) {
+            intake.setPower(1);
+        }
+
+        if (gamepad1.b) {
+            intake.setPower(0);
+        }
+        if (gamepad1.x) {
+            transfer.setPower(1);
+        }
+        if (gamepad1.y) {
+            transfer.setPower(0);
+        }
+
+        shooter.setVelocity(targetVelocity);
+
+        if (gamepad1.dpad_right) {
+            currentBlockerPos += 0.1;
+            blockerServo.setPosition(currentBlockerPos);
+        }
+
+        if (gamepad1.dpad_left) {
+            currentBlockerPos -= 0.1;
+            blockerServo.setPosition(currentBlockerPos);
+        }
+
     }
 
     /*
@@ -130,7 +202,7 @@ public class DrivetrainManual extends OpMode {
     public void stop() {
     }
 
-    void mecanumDrive(double forward, double strafe, double rotate){
+    void mecanumDrive(double forward, double strafe, double rotate) {
 
         /* the denominator is the largest motor power (absolute value) or 1
          * This ensures all the powers maintain the same ratio,

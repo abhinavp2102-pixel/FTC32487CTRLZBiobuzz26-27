@@ -63,11 +63,11 @@ public class TeleOpMain extends OpMode {
 
         follower.manual(powers);
 
-        if (gamepad1.aWasPressed()) {;
+        if (gamepad1.aWasPressed()) {
             Scheduler.schedule(subsystems.intakeOn());
         }
 
-        if (gamepad1.bWasPressed()) {;
+        if (gamepad1.bWasPressed()) {
             Scheduler.schedule(subsystems.intakeOff());
         }
 

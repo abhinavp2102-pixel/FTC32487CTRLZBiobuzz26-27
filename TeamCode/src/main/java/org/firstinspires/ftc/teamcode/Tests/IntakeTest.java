@@ -16,7 +16,7 @@ public class IntakeTest extends OpMode {
 
     @Override
     public void init() {
-        intake = hardwareMap.get(DcMotorEx.class, "transfer");
+        intake = hardwareMap.get(DcMotorEx.class, "intake");
         intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
         // Essential for setVelocity() to work properly using the internal PID coefficients
