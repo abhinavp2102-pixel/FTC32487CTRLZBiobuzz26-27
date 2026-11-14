@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
-@TeleOp(name = "ShooterTest", group="TeleOp")
+@TeleOp(name = "ShooterTest", group="Test")
 public class ShooterTest extends OpMode {
 
     private double targetVelocity;

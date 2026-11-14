@@ -48,6 +48,7 @@ public class TeleOpMain extends OpMode {
         follower.setPose(OpModeStorage.autonomousEndPose); // sets position to end of auton
         Scheduler.reset();
         follower.update();
+
     }
 
     @Override
@@ -59,6 +60,8 @@ public class TeleOpMain extends OpMode {
                 gamepad1.right_stick_x,
                 follower.pose().heading()
         );
+
+        follower.manual(powers);
 
         if (gamepad1.aWasPressed()) {;
             Scheduler.schedule(subsystems.intakeOn());
