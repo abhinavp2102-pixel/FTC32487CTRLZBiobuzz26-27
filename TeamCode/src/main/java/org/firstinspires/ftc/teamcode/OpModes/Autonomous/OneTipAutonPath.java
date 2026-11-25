@@ -8,7 +8,6 @@ import org.firstinspires.ftc.teamcode.RobotCoreClasses.OpModeStorage;
 import org.firstinspires.ftc.teamcode.RobotCoreClasses.RobotHardwareMap;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
@@ -25,8 +24,8 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.teamcode.RobotCoreClasses.Subsystems;
 
-@Autonomous(name = "BasicAutoPath", group = "Autonomous")
-public class Auton2 extends LinearOpMode {
+@Autonomous(name = "Auton1", group = "Autonomous")
+public class OneTipAutonPath extends LinearOpMode {
 
     private Follower follower;
 
@@ -35,8 +34,6 @@ public class Auton2 extends LinearOpMode {
     // *IMPORTANT* pedro docs says this is incorrect, visualizer values are below
     private final Pose start = poseFactory.of(54.775, 8.05, 90);
     private final Pose shoot1 = poseFactory.of(58.5, 24, 90);
-    private final Pose intake1 = poseFactory.of(8.4, 8.1, 180);
-    private final Pose intake1Control1 = poseFactory.of(58.3, 7.6, 0);
     private final Pose parkStart = poseFactory.of(58.5, 24, 90);
     private final Pose park = poseFactory.of(9, 97, 0);
     private final Pose parkControl1 = poseFactory.of(22, 40, 0);
@@ -61,7 +58,6 @@ public class Auton2 extends LinearOpMode {
                 follow(follower, shoot1()),
                 subsystems.shoot(),
                 waitMs(3000),
-                subsystems.stopShoot(),
                 subsystems.stopShoot(),
                 follow(follower, park()),
                 subsystems.shooterOff()
@@ -112,10 +108,6 @@ public class Auton2 extends LinearOpMode {
 
     public Path shoot1() {
         return line(start, shoot1).constant(shoot1);
-    }
-
-    public Path intake1() {
-        return Paths.curve(shoot1, intake1Control1, intake1).tangent();
     }
 
     public Path park() {

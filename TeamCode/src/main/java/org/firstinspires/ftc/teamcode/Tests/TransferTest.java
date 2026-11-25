@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
-@TeleOp(name = "TransferTest",group="Test")
+@TeleOp(name = "TestTransfer",group="Test")
 public class TransferTest extends OpMode {
 
     private double power;

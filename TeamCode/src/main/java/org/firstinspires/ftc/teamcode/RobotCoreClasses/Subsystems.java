@@ -66,11 +66,7 @@ public class Subsystems { // fill out all subsystems
                 .setStart(() -> robot.blockerServo.setPosition(robot.openPos));
     }
 
-    // *LIMELIGHT SERVO*
-    public Command limelightReset () {
-        return Command.build()
-                .setStart(() -> robot.limelightServo.setPosition(robot.limelightUp));
-    }
+
 
     // *COMPOUND COMMANDS*
 
@@ -88,6 +84,14 @@ public class Subsystems { // fill out all subsystems
                 waitMs(500),
                 blockTurret()
         );
+    }
+
+    // *GETTER METHODS*
+
+    public int numBalls() {
+        int counter = 0;
+
+        return counter;
     }
 
 }

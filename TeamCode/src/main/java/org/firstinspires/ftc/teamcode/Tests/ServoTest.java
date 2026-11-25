@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.RobotCoreClasses.RobotHardwareMap;
 import org.firstinspires.ftc.teamcode.RobotCoreClasses.Subsystems;
 
-@TeleOp(name = "ServoTest", group="Test")
+@TeleOp(name = "TestServo", group="Test")
 public class ServoTest extends OpMode { // temporary file to test servo positions
 
     private RobotHardwareMap robot; // contains all motors and servos

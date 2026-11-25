@@ -19,7 +19,7 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
-public class TestAutoPP extends OpMode {
+public class TestAuton extends OpMode {
     private Follower follower;
     private final PoseFactory poseFactory = PoseFactory.degrees();
 

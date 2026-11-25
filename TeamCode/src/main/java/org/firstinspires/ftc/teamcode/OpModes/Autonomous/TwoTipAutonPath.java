@@ -23,7 +23,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.teamcode.RobotCoreClasses.Subsystems;
 
 @Autonomous(name = "AutoPath", group = "Autonomous")
-public class AutonPath extends LinearOpMode {
+public class TwoTipAutonPath extends LinearOpMode {
 
     private Follower follower;
 

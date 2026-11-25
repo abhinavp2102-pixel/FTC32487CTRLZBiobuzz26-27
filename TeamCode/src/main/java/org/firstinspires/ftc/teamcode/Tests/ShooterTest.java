@@ -5,18 +5,24 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.Servo;
 
-@TeleOp(name = "ShooterTest", group="Test")
+@TeleOp(name = "TestShooter", group="Test")
 public class ShooterTest extends OpMode {
 
     private double targetVelocity;
     private DcMotorEx shooter;
+
+    private Servo hoodServo;
 
     // Variables to track the previous state of the buttons for debouncing
     private boolean previousDpadUp = false;
     private boolean previousDpadDown = false;
     private boolean previousDpadLeft = false;
     private boolean previousDpadRight = false;
+    private boolean previousALeft = false;
+    private boolean previousBRight = false;
+
 
     @Override
     public void init() {
@@ -29,6 +35,9 @@ public class ShooterTest extends OpMode {
         shooter.setVelocity(0);
 
         targetVelocity = 1000;
+
+        hoodServo = hardwareMap.get(Servo.class, "hoodservo");
+        hoodServo.setPosition(0.5);
     }
 
     @Override
@@ -47,6 +56,10 @@ public class ShooterTest extends OpMode {
         }
         if (gamepad1.dpad_left && !previousDpadLeft) {
             targetVelocity -= 5;
+        }
+
+        if (gamepad1.a && !previousALeft) {
+
         }
 
         // Save current states for the next loop comparison

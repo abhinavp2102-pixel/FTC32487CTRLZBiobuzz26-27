@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
-@TeleOp(name = "IntakeTest",group="Test")
+@TeleOp(name = "TestIntake",group="Test")
 public class IntakeTest extends OpMode {
 
     private double power;
