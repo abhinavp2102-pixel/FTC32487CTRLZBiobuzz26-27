@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.RobotCoreClasses;
 
 
+import com.qualcomm.hardware.limelightvision.Limelight3A;
+import com.qualcomm.hardware.rev.RevColorSensorV3;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
@@ -30,6 +32,11 @@ public class RobotHardwareMap {
     public Servo hoodServo = null;
 
     public DistanceSensor transferSensor;
+    double openDistance = 71.12;
+    public int ballCount = 0;
+    public boolean lastBallDetected = false;
+
+    public Limelight3A limelight = null;
 
     // Local copy of the hardware map
     private HardwareMap hwMap = null;
@@ -55,6 +62,9 @@ public class RobotHardwareMap {
         limelightServo = hwMap.get(Servo.class, "limelight_servo");
         blockerServo = hwMap.get(Servo.class, "blocker_servo");
         hoodServo = hwMap.get(Servo.class, "hood_servo");
+
+        limelight = hwMap.get(Limelight3A.class, "limelight");
+        transferSensor = hwMap.get(RevColorSensorV3.class, "transfer_sensor");
 
         // Set motor directions
         leftFrontDrive.setDirection(DcMotor.Direction.FORWARD);
@@ -84,6 +94,8 @@ public class RobotHardwareMap {
         // Set motor run modes (optional) - add other motors later
         shooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
 
+        limelight.pipelineSwitch(0);
+        limelight.start();
 
     }
 }

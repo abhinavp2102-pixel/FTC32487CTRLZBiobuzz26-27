@@ -99,6 +99,13 @@ public class TeleOpMain extends OpMode {
             Scheduler.schedule(subsystems.stopShoot());
         }
 
+        subsystems.updateNumBalls();
+
+        telemetry.addData("Num Balls", subsystems.getNumBalls());
+        telemetry.addData("Intake: ", robot.intake.getPower());
+        telemetry.addData("Transfer: ", robot.transfer.getPower());
+        telemetry.addData("Shooter Velocity: ", robot.shooter.getVelocity());
+
         Scheduler.execute();
         follower.update();
     }
