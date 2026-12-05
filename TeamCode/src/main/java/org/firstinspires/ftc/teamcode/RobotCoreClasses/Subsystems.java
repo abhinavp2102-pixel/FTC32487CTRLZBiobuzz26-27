@@ -7,7 +7,7 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.LLStatus;
+
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 
 
@@ -72,12 +72,24 @@ public class Subsystems { // fill out all subsystems
                 .setStart(() -> robot.blockerServo.setPosition(robot.openPos));
     }
 
+    // *FLOWER RAMP SERVO*
+    public Command down() {
+        return Command.build()
+                .setStart(() -> robot.flowerRampServo.setPosition(robot.downPos));
+    }
+
+    public Command up() {
+        return Command.build()
+                .setStart(() -> robot.flowerRampServo.setPosition(robot.upPos));
+    }
+
 
 
     // *COMPOUND COMMANDS*
-
+    public boolean isShooting = false;
     public Command shoot() {
         return sequential(
+                Command.build().setStart(() -> isShooting = true),
            openTurret(),
            waitMs(500),
            transferOn()
@@ -88,24 +100,42 @@ public class Subsystems { // fill out all subsystems
         return sequential(
                 transferOff(),
                 waitMs(500),
-                blockTurret()
+                blockTurret(),
+                Command.build().setStart(() -> isShooting = false)
         );
     }
 
     // *GETTER METHODS*
 
-    public boolean ballDetected() {
-        return robot.transferSensor != null && robot.transferSensor.getDistance(DistanceUnit.MM) < robot.openDistance;
+    public boolean ballPassed() {
+        return robot.transferSensor != null && robot.transferSensor.getDistance(DistanceUnit.MM) < robot.openTransferDistance;
     }
 
-    public void updateNumBalls() { // To be looped
-        boolean currentlyDetected = ballDetected();
+    public boolean ballAtShooter() {
+        return robot.shooterSensor != null && robot.shooterSensor.getDistance(DistanceUnit.MM) < robot.openShooterDistance;
+    }
 
-        if (currentlyDetected && !robot.lastBallDetected) {
+    public void updateNumBalls() {
+        boolean currentlyTransfer = ballPassed();
+        boolean currentlyShooter = ballAtShooter();
+
+        // 1. Ball entered transfer -> Increment
+        if (currentlyTransfer && !robot.lastTransferDetected) {
             robot.ballCount++;
         }
 
-        robot.lastBallDetected = currentlyDetected;
+        // 2. Guarantee at least 1 ball if sitting at shooter
+        if (currentlyShooter) {
+            robot.ballCount = Math.max(1, robot.ballCount);
+        }
+
+        // 3. Ball left the shooter -> Decrement (Optional)
+        if (isShooting && !currentlyShooter && robot.lastShooterDetected) {
+            robot.ballCount = Math.max(0, robot.ballCount - 1);
+        }
+
+        robot.lastTransferDetected = currentlyTransfer;
+        robot.lastShooterDetected = currentlyShooter;
     }
 
     public int getNumBalls() { // Returns number of balls stored
