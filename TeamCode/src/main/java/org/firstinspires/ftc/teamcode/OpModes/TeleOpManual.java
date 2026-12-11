@@ -29,6 +29,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
 /*
@@ -38,7 +39,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 @TeleOp(name = "ManualTeleOp")
 //@Disabled
-public class DrivetrainManual extends OpMode {
+public class TeleOpManual extends OpMode {
     final double FEED_TIME_SECONDS = 0.80; //The feeder servos run this long when a shot is requested.
     final double STOP_SPEED = 0.0; //We send this power to the servos when we want them to stop.
     final double FULL_SPEED = 1.0;
@@ -48,6 +49,8 @@ public class DrivetrainManual extends OpMode {
     private DcMotor rightFrontDrive = null;
     private DcMotor leftBackDrive = null;
     private DcMotor rightBackDrive = null;
+
+
 
     private enum IntakeState {
         ON,
@@ -69,16 +72,15 @@ public class DrivetrainManual extends OpMode {
     private final boolean previousDpadDown = false;
     private double targetVelocity;
     public DcMotorEx transfer = null;
+    public DcMotorEx transfer2 = null;
 
-    public Servo limelightServo = null;
-    public double limelightUp = 0.65;
-    public double limelightDown = 0.35;
 
-    public Servo blockerServo = null;
-    public double currentBlockerPos;
-    public double blockPos = 0.5;
-    public double openPos = 0.75;
     public Servo hoodServo = null;
+
+    private double currentHoodServoPos;
+
+    public Servo flowerRampServo = null;
+    private double currentFlowerRampPos;
 
     /*
      * Code to run ONCE when the driver hits INIT
@@ -94,9 +96,9 @@ public class DrivetrainManual extends OpMode {
         intake = hardwareMap.get(DcMotorEx.class, "intake");
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
         transfer = hardwareMap.get(DcMotorEx.class, "transfer");
+        transfer2 = hardwareMap.get(DcMotorEx.class, "transfer_two");
 
-        limelightServo = hardwareMap.get(Servo.class, "limelight_servo");
-        blockerServo = hardwareMap.get(Servo.class, "blocker_servo");
+        flowerRampServo = hardwareMap.get(Servo.class, "flower_ramp_servo");
         hoodServo = hardwareMap.get(Servo.class, "hood_servo");
 
         /*
@@ -110,6 +112,8 @@ public class DrivetrainManual extends OpMode {
         rightFrontDrive.setDirection(DcMotor.Direction.FORWARD);
         leftBackDrive.setDirection(DcMotor.Direction.REVERSE);
         rightBackDrive.setDirection(DcMotor.Direction.FORWARD);
+        shooter.setDirection(DcMotorSimple.Direction.REVERSE);
+        transfer2.setDirection(DcMotorSimple.Direction.REVERSE);
 
         /*
          * Setting zeroPowerBehavior to BRAKE enables a "brake mode". This causes the motor to
@@ -124,10 +128,12 @@ public class DrivetrainManual extends OpMode {
         intake.setPower(0);
         shooter.setPower(0);
         transfer.setPower(0);
+        currentFlowerRampPos = 0.5;
+        targetVelocity = 1675;
+        flowerRampServo.setPosition(currentFlowerRampPos);
 
-        limelightServo.setPosition(limelightUp);
-        blockerServo.setPosition(1); // *test*
-        hoodServo.setPosition(1); // *test*
+        currentHoodServoPos = 0.5;
+        hoodServo.setPosition(currentHoodServoPos); // *test*
 
         // Set motor run modes (optional) - add other motors later
         shooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
@@ -160,38 +166,55 @@ public class DrivetrainManual extends OpMode {
 
         mecanumDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
 
-        if (gamepad1.dpad_up && !previousDpadUp) {
-            targetVelocity += 50;
-        }
-        if (gamepad1.dpad_down && !previousDpadDown) {
-            targetVelocity -= 50;
-        }
-
         if (gamepad1.a) {
             intake.setPower(1);
+            transfer.setPower(1);
         }
 
         if (gamepad1.b) {
             intake.setPower(0);
+            transfer.setPower(0);
         }
+
+        if (gamepad1.left_bumper) {
+            transfer2.setPower(-1);
+        }
+
+        if (gamepad1.right_bumper) {
+            intake.setPower(-1);
+            transfer.setPower(-1);
+        }
+
         if (gamepad1.x) {
-            transfer.setPower(1);
+            transfer2.setPower(1);
         }
         if (gamepad1.y) {
-            transfer.setPower(0);
+            transfer2.setPower(0);
         }
 
         shooter.setVelocity(targetVelocity);
 
         if (gamepad1.dpad_right) {
-            currentBlockerPos += 0.1;
-            blockerServo.setPosition(currentBlockerPos);
+            currentFlowerRampPos += 0.1;
+            flowerRampServo.setPosition(currentFlowerRampPos);
         }
 
         if (gamepad1.dpad_left) {
-            currentBlockerPos -= 0.1;
-            blockerServo.setPosition(currentBlockerPos);
+            currentFlowerRampPos -= 0.1;
+            flowerRampServo.setPosition(currentFlowerRampPos);
         }
+
+        if (gamepad1.dpad_up) {
+            currentHoodServoPos += 0.05;
+            hoodServo.setPosition(currentHoodServoPos);
+        }
+
+        if (gamepad1.dpad_down) {
+            currentHoodServoPos -= 0.05;
+            hoodServo.setPosition(currentHoodServoPos);
+        }
+
+
 
 
     }

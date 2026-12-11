@@ -54,13 +54,15 @@ public class OneTipAutonPath extends LinearOpMode {
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                subsystems.shooterOn(1720), // 1720 rpm, not ticks
+                subsystems.spinUp(),
+                subsystems.shooterOn(1920),
                 follow(follower, shoot1()),
                 subsystems.shoot(),
-                waitMs(3000),
+                waitMs(2000),
                 subsystems.stopShoot(),
-                follow(follower, park()),
-                subsystems.shooterOff()
+                subsystems.stopSpin(),
+                follow(follower, park())
+
         );
     }
 

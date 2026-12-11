@@ -17,8 +17,9 @@ import com.pedropathing.ivy.Command;
 
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-
+@Autonomous (name="Test Auton", group="Autonomous")
 public class TestAuton extends OpMode {
     private Follower follower;
     private final PoseFactory poseFactory = PoseFactory.degrees();
@@ -38,7 +39,6 @@ public class TestAuton extends OpMode {
     private Command autoRoutine() {
         return sequential(
                 follow(follower, startToScore()),
-                // Add mechanism commands here.
                 follow(follower, park())
         );
     }

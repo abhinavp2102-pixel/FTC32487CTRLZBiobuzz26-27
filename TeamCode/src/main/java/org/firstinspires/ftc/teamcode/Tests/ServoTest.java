@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.Tests;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.RobotCoreClasses.RobotHardwareMap;
 import org.firstinspires.ftc.teamcode.RobotCoreClasses.Subsystems;
@@ -9,35 +10,25 @@ import org.firstinspires.ftc.teamcode.RobotCoreClasses.Subsystems;
 @TeleOp(name = "TestServo", group="Test")
 public class ServoTest extends OpMode { // temporary file to test servo positions
 
-    private RobotHardwareMap robot; // contains all motors and servos
-    Subsystems subsystems; // uses hardware map to form each subsystem
-
-    public void resetSubsystems() { // resets all hardware to a "zero" position (no expansion)
-        subsystems = new Subsystems(robot); // needs update
-        if (subsystems.resetMaster()) {
-            telemetry.addData("Reset?", "Yes");
-        } else {
-            telemetry.addData("Reset?", "No");
-        }
-    }
-
-
+    public Servo servo = null;
+    private double pos;
 
     @Override
     public void init() {
 
-        robot = new RobotHardwareMap();
-        robot.init(hardwareMap);
+        servo = hardwareMap.get(Servo.class, "servo");
+        pos = 0.5;
+        servo.setPosition(pos);
 
-        resetSubsystems();
     }
 
     @Override
     public void loop() {
-        robot.limelightServo.setPosition(gamepad1.left_stick_y);
-        robot.blockerServo.setPosition(gamepad1.right_stick_x);
-        telemetry.addData("limelight servo position", robot.limelightServo.getPosition());
-        telemetry.addData("blocker servo position", robot.blockerServo.getPosition());
+
+        if (gamepad1.a) {pos += 0.05; servo.setPosition(pos);}
+        if (gamepad1.b) {pos -= 0.05; servo.setPosition(pos);}
+        if (servo.getPosition() < 0) {pos = 0; servo.setPosition(pos);}
+        telemetry.addData("servo position", servo.getPosition());
 
         telemetry.update();
     }

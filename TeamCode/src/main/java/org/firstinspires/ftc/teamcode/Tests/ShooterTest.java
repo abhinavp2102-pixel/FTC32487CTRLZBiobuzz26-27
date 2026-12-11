@@ -48,7 +48,7 @@ public class ShooterTest extends OpMode {
 
         );
 
-        hoodServo = hardwareMap.get(Servo.class, "hoodservo");
+        hoodServo = hardwareMap.get(Servo.class, "hood_servo");
         hoodServo.setPosition(0);
 
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());

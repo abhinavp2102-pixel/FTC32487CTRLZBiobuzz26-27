@@ -49,6 +49,13 @@ public class TeleOpMain extends OpMode {
         Scheduler.reset();
         follower.update();
 
+
+
+    }
+
+    @Override
+    public void start() {
+        robot.shooter.setVelocity(robot.baseVelocity);
     }
 
     @Override
@@ -64,35 +71,22 @@ public class TeleOpMain extends OpMode {
         follower.manual(powers);
 
         if (gamepad1.aWasPressed()) {
-            Scheduler.schedule(subsystems.intakeOn());
+            if (robot.intake.getPower() == 0) Scheduler.schedule(subsystems.intakeOn());
+            else Scheduler.schedule(subsystems.intakeOn());
+
         }
 
-        if (gamepad1.bWasPressed()) {
-            Scheduler.schedule(subsystems.intakeOff());
-        }
 
         if (gamepad1.xWasPressed()) {
-            Scheduler.schedule(subsystems.transferOn());
+            if (robot.transfer.getPower() == 0) Scheduler.schedule(subsystems.transferOn());
+            else Scheduler.schedule(subsystems.transferOff());
         }
 
-        if (gamepad1.yWasPressed()) {
-            Scheduler.schedule(subsystems.transferOff());
-        }
 
-        if (gamepad1.dpadRightWasPressed()) {
-            Scheduler.schedule(subsystems.shooterOn(convertRPM(1720)));
-        }
 
-        if (gamepad1.dpadUpWasPressed()) {
-            Scheduler.schedule(subsystems.openTurret());
-        }
-
-        if (gamepad1.dpadDownWasPressed()) {
-            Scheduler.schedule(subsystems.blockTurret());
-        }
 
         if (gamepad1.rightBumperWasPressed()) {
-            Scheduler.schedule(subsystems.shoot());
+             Scheduler.schedule(subsystems.shoot());
         }
 
         if (gamepad1.leftBumperWasPressed()) {

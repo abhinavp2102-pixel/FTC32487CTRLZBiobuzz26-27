@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.RobotCoreClasses;
 
 import com.pedropathing.ivy.Command;
-import static com.pedropathing.ivy.commands.Commands.*;
+
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -23,7 +23,6 @@ public class Subsystems { // fill out all subsystems
         robot.intake.setPower(0);
         robot.shooter.setPower(0);
         robot.transfer.setPower(0);
-        robot.blockerServo.setPosition(robot.blockPos);
         return true;
     }
 
@@ -44,7 +43,7 @@ public class Subsystems { // fill out all subsystems
     // *SHOOTER*
     public Command shooterOn(double target) {
         return Command.build()
-                .setStart(() -> robot.shooter.setVelocity(28*target)); // 28 ticks per rotation
+                .setStart(() -> robot.shooter.setVelocity(target));
     }
     public Command shooterOff() {
         return Command.build()
@@ -61,15 +60,14 @@ public class Subsystems { // fill out all subsystems
                 .setStart(() -> robot.transfer.setPower(0));
     }
 
-    // *BLOCKER SERVO*
-    public Command blockTurret() {
+    // *FEEDER*
+    public Command feederOn() {
         return Command.build()
-                .setStart(() -> robot.blockerServo.setPosition(robot.blockPos));
+                .setStart(() -> robot.feeder.setPower(1));
     }
-
-    public Command openTurret() {
+    public Command feederOff() {
         return Command.build()
-                .setStart(() -> robot.blockerServo.setPosition(robot.openPos));
+                .setStart(() -> robot.feeder.setPower(0));
     }
 
     // *FLOWER RAMP SERVO*
@@ -87,23 +85,29 @@ public class Subsystems { // fill out all subsystems
 
     // *COMPOUND COMMANDS*
     public boolean isShooting = false;
+
+    public Command spinUp() {
+        return shooterOn(robot.baseVelocity);
+    }
+    public Command stopSpin() {
+        return shooterOff();
+    }
     public Command shoot() {
         return sequential(
                 Command.build().setStart(() -> isShooting = true),
-           openTurret(),
-           waitMs(500),
-           transferOn()
+                feederOn(),
+                transferOn()
         );
     }
 
     public Command stopShoot() {
         return sequential(
+                feederOff(),
                 transferOff(),
-                waitMs(500),
-                blockTurret(),
                 Command.build().setStart(() -> isShooting = false)
         );
     }
+
 
     // *GETTER METHODS*
 
