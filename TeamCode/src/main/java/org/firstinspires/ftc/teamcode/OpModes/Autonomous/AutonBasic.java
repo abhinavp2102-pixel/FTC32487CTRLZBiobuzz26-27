@@ -73,7 +73,7 @@ public class AutonBasic extends LinearOpMode {
         if (opModeIsActive()) {
             intake.setPower(1);
             transfer.setPower(1);
-            feeder.setPower(0.8);
+            feeder.setPower(0.5);
 
             timer.reset();
             while(timer.seconds() < 7){
@@ -87,18 +87,18 @@ public class AutonBasic extends LinearOpMode {
             leftBackDrive.setPower(-0.5);
 
             timer.reset();
-            while(timer.seconds() < 5.5){
+            while(timer.seconds() < 6.3){
                 idle();
             }
-            leftFrontDrive.setPower(-0.5);
-            rightFrontDrive.setPower(-0.5);
-            leftBackDrive.setPower(-0.5);
-            rightBackDrive.setPower(-0.5);
+//            leftFrontDrive.setPower(-0.5);
+//            rightFrontDrive.setPower(-0.5);
+//            leftBackDrive.setPower(-0.5);
+//            rightBackDrive.setPower(-0.5);
 
-            timer.reset();
-            while(timer.seconds() < 2){
-                idle();
-            }
+//            timer.reset();
+//            while(timer.seconds() < 2){
+//                idle();
+//            }
 
             leftFrontDrive.setPower(0);
             rightFrontDrive.setPower(0);
