@@ -17,7 +17,7 @@ public class ServoTest extends OpMode { // temporary file to test servo position
     public void init() {
 
         servo = hardwareMap.get(Servo.class, "servo");
-        pos = 0.5;
+        pos = 0;
         servo.setPosition(pos);
 
     }
@@ -25,10 +25,10 @@ public class ServoTest extends OpMode { // temporary file to test servo position
     @Override
     public void loop() {
 
-        if (gamepad1.a) {pos += 0.05; servo.setPosition(pos);}
-        if (gamepad1.b) {pos -= 0.05; servo.setPosition(pos);}
+        if (gamepad1.aWasPressed()) {pos += 0.01; servo.setPosition(pos);}
+        if (gamepad1.bWasPressed()) {pos -= 0.01; servo.setPosition(pos);}
         if (servo.getPosition() < 0) {pos = 0; servo.setPosition(pos);}
-        telemetry.addData("servo position", servo.getPosition());
+        telemetry.addData("Servo Actual Position", servo.getPosition());
 
         telemetry.update();
     }

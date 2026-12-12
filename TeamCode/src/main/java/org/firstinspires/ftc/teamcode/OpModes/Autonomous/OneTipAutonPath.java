@@ -55,14 +55,13 @@ public class OneTipAutonPath extends LinearOpMode {
     public Command autoRoutine() {
         return sequential(
                 subsystems.spinUp(),
-                subsystems.shooterOn(1920),
+                subsystems.shooterOn(1555),
                 follow(follower, shoot1()),
                 subsystems.shoot(),
                 waitMs(2000),
                 subsystems.stopShoot(),
                 subsystems.stopSpin(),
                 follow(follower, park())
-
         );
     }
 

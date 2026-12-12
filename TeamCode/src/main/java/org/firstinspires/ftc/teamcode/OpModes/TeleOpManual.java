@@ -32,6 +32,9 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.teamcode.RobotCoreClasses.RobotHardwareMap;
+import org.firstinspires.ftc.teamcode.RobotCoreClasses.Subsystems;
+
 /*
  * This file includes a teleop (driver-controlled) file for the goBILDA® Robot in 3 Days for the
  * 2025-2026 FIRST® Tech Challenge season DECODE™!
@@ -109,11 +112,13 @@ public class TeleOpManual extends OpMode {
          * Reduction or 90 Deg drives may require direction flips
          */
         leftFrontDrive.setDirection(DcMotor.Direction.REVERSE);
-        rightFrontDrive.setDirection(DcMotor.Direction.FORWARD);
-        leftBackDrive.setDirection(DcMotor.Direction.REVERSE);
+        rightFrontDrive.setDirection(DcMotor.Direction.REVERSE);
+        leftBackDrive.setDirection(DcMotor.Direction.FORWARD);
         rightBackDrive.setDirection(DcMotor.Direction.FORWARD);
         shooter.setDirection(DcMotorSimple.Direction.REVERSE);
-        transfer2.setDirection(DcMotorSimple.Direction.REVERSE);
+        transfer2.setDirection(DcMotorSimple.Direction.FORWARD);
+        intake.setDirection(DcMotorSimple.Direction.REVERSE);
+        transfer.setDirection(DcMotorSimple.Direction.REVERSE);
 
         /*
          * Setting zeroPowerBehavior to BRAKE enables a "brake mode". This causes the motor to
@@ -128,11 +133,11 @@ public class TeleOpManual extends OpMode {
         intake.setPower(0);
         shooter.setPower(0);
         transfer.setPower(0);
-        currentFlowerRampPos = 0.5;
-        targetVelocity = 1675;
+        currentFlowerRampPos = 0.42;
+        targetVelocity = 1555;
         flowerRampServo.setPosition(currentFlowerRampPos);
 
-        currentHoodServoPos = 0.5;
+        currentHoodServoPos = 0.08;
         hoodServo.setPosition(currentHoodServoPos); // *test*
 
         // Set motor run modes (optional) - add other motors later
@@ -195,22 +200,20 @@ public class TeleOpManual extends OpMode {
         shooter.setVelocity(targetVelocity);
 
         if (gamepad1.dpad_right) {
-            currentFlowerRampPos += 0.1;
-            flowerRampServo.setPosition(currentFlowerRampPos);
+            flowerRampServo.setPosition(0);
         }
 
         if (gamepad1.dpad_left) {
-            currentFlowerRampPos -= 0.1;
-            flowerRampServo.setPosition(currentFlowerRampPos);
+            flowerRampServo.setPosition(0.42);
         }
 
         if (gamepad1.dpad_up) {
-            currentHoodServoPos += 0.05;
+            currentHoodServoPos += 0.01;
             hoodServo.setPosition(currentHoodServoPos);
         }
 
         if (gamepad1.dpad_down) {
-            currentHoodServoPos -= 0.05;
+            currentHoodServoPos -= 0.01;
             hoodServo.setPosition(currentHoodServoPos);
         }
 
