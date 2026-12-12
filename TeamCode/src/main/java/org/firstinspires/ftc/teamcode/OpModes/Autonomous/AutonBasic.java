@@ -28,13 +28,11 @@ public class AutonBasic extends LinearOpMode {
     @Override
     public void runOpMode() {
         timer = new ElapsedTime();
-        timer.reset();
         leftFrontDrive = hardwareMap.get(DcMotor.class, "left_front_drive");
         rightFrontDrive = hardwareMap.get(DcMotor.class, "right_front_drive");
         leftBackDrive = hardwareMap.get(DcMotor.class, "left_back_drive");
         rightBackDrive = hardwareMap.get(DcMotor.class, "right_back_drive");
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
-
 
         intake = hardwareMap.get(DcMotor.class, "intake");
         feeder = hardwareMap.get(DcMotor.class, "transfer_two");
@@ -61,38 +59,53 @@ public class AutonBasic extends LinearOpMode {
         intake.setZeroPowerBehavior(BRAKE);
         transfer.setZeroPowerBehavior(BRAKE);
 
-        waitForStart();
+        shooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
 
+        waitForStart();
+        timer.reset();
         shooter.setVelocity(velocity);
 
-        while (opModeIsActive() && shooter.getVelocity() < velocity * 0.95 && timer.seconds() < 5.0) {
+        while (opModeIsActive() && timer.seconds() < 7) {
             idle();
             telemetry.addLine("Waiting for Spin Up");
+            telemetry.update();
         }
         if (opModeIsActive()) {
             intake.setPower(1);
             transfer.setPower(1);
-            feeder.setPower(0.5);
+            feeder.setPower(0.8);
 
-            sleep(5000);
+            timer.reset();
+            while(timer.seconds() < 7){
+                idle();
+            }
+            intake.setPower(0);
+            transfer.setPower(0);
+            feeder.setPower(0);
 
+            rightFrontDrive.setPower(-0.5);
+            leftBackDrive.setPower(-0.5);
+
+            timer.reset();
+            while(timer.seconds() < 5.5){
+                idle();
+            }
             leftFrontDrive.setPower(-0.5);
             rightFrontDrive.setPower(-0.5);
             leftBackDrive.setPower(-0.5);
             rightBackDrive.setPower(-0.5);
 
-            sleep(1000);
+            timer.reset();
+            while(timer.seconds() < 2){
+                idle();
+            }
 
             leftFrontDrive.setPower(0);
             rightFrontDrive.setPower(0);
             leftBackDrive.setPower(0);
             rightBackDrive.setPower(0);
 
-            intake.setPower(0);
-            transfer.setPower(0);
-            feeder.setPower(0);
             shooter.setPower(0);
-
         }
     }
 }
