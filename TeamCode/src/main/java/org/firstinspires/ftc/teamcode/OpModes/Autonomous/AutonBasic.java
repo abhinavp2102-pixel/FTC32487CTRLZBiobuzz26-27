@@ -65,7 +65,7 @@ public class AutonBasic extends LinearOpMode {
         timer.reset();
         shooter.setVelocity(velocity);
 
-        while (opModeIsActive() && timer.seconds() < 7) {
+        while (opModeIsActive() && timer.seconds() < 8) {
             idle();
             telemetry.addLine("Waiting for Spin Up");
             telemetry.update();
@@ -73,7 +73,7 @@ public class AutonBasic extends LinearOpMode {
         if (opModeIsActive()) {
             intake.setPower(1);
             transfer.setPower(1);
-            feeder.setPower(0.5);
+            feeder.setPower(0.7);
 
             timer.reset();
             while(timer.seconds() < 7){
@@ -87,7 +87,7 @@ public class AutonBasic extends LinearOpMode {
             leftBackDrive.setPower(-0.5);
 
             timer.reset();
-            while(timer.seconds() < 6.3){
+            while(timer.seconds() < 6.4){
                 idle();
             }
 //            leftFrontDrive.setPower(-0.5);

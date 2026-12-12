@@ -191,8 +191,9 @@ public class TeleOpManual extends OpMode {
         }
 
         if (gamepad1.x) {
-            transfer2.setPower(1);
+            transfer2.setPower(0.75);
         }
+
         if (gamepad1.y) {
             transfer2.setPower(0);
         }
