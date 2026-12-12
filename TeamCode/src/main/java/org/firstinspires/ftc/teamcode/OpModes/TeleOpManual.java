@@ -85,6 +85,8 @@ public class TeleOpManual extends OpMode {
     public Servo flowerRampServo = null;
     private double currentFlowerRampPos;
 
+    public double feederPower = 0.8;
+
     /*
      * Code to run ONCE when the driver hits INIT
      */
@@ -217,10 +219,27 @@ public class TeleOpManual extends OpMode {
             currentHoodServoPos -= 0.01;
             hoodServo.setPosition(currentHoodServoPos);
         }
+        if (gamepad2.dpad_up) {
+            targetVelocity += 5;
+            shooter.setVelocity(targetVelocity);
+        }
 
+        if (gamepad2.dpad_down) {
+            targetVelocity -= 5;
+            shooter.setVelocity(targetVelocity);
+        }
+        if (gamepad2.y) {
+            feederPower += 0.05;
+            transfer2.setPower(feederPower);
+        }
 
-
-
+        if (gamepad2.a) {
+            feederPower += 0.05;
+            transfer2.setPower(feederPower);
+        }
+        telemetry.addData("Shooter Velocity: ", targetVelocity);
+        telemetry.addData("Feeder Speed: ", feederPower);
+        telemetry.update();
     }
 
     /*

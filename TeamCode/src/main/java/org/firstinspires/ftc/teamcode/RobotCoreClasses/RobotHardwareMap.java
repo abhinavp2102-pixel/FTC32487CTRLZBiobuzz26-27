@@ -92,7 +92,7 @@ public class RobotHardwareMap {
 
         // Set servos to ready position
         hoodServo.setPosition(0.07); // *test*
-        flowerRampServo.setPosition(0.45); // *test*
+        flowerRampServo.setPosition(0.5); // *test*
 
         // Set motor run modes (optional) - add other motors later
         shooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
