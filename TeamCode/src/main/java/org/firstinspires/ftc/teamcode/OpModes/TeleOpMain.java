@@ -72,7 +72,7 @@ public class TeleOpMain extends OpMode {
 
         if (gamepad1.aWasPressed()) {
             if (robot.intake.getPower() == 0) Scheduler.schedule(subsystems.intakeOn());
-            else Scheduler.schedule(subsystems.intakeOn());
+            else Scheduler.schedule(subsystems.intakeOff());
 
         }
 

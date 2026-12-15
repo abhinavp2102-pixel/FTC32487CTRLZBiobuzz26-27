@@ -29,8 +29,11 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 /*
  * This file includes a teleop (driver-controlled) file for the goBILDA® Robot in 3 Days for the
@@ -82,6 +85,8 @@ public class TeleOpManual extends OpMode {
     public Servo flowerRampServo = null;
     private double currentFlowerRampPos;
 
+    public IMU imu = null;
+
     /*
      * Code to run ONCE when the driver hits INIT
      */
@@ -101,6 +106,8 @@ public class TeleOpManual extends OpMode {
         flowerRampServo = hardwareMap.get(Servo.class, "flower_ramp_servo");
         hoodServo = hardwareMap.get(Servo.class, "hood_servo");
 
+        imu = hardwareMap.get(IMU.class, "imu");
+
         /*
          * To drive forward, most robots need the motor on one side to be reversed,
          * because the axles point in opposite directions. Pushing the left stick forward
@@ -112,8 +119,8 @@ public class TeleOpManual extends OpMode {
         rightFrontDrive.setDirection(DcMotor.Direction.FORWARD);
         leftBackDrive.setDirection(DcMotor.Direction.REVERSE);
         rightBackDrive.setDirection(DcMotor.Direction.FORWARD);
-        shooter.setDirection(DcMotorSimple.Direction.REVERSE);
-        transfer2.setDirection(DcMotorSimple.Direction.REVERSE);
+        shooter.setDirection(DcMotorEx.Direction.REVERSE);
+        transfer2.setDirection(DcMotorEx.Direction.REVERSE);
 
         /*
          * Setting zeroPowerBehavior to BRAKE enables a "brake mode". This causes the motor to
@@ -137,6 +144,12 @@ public class TeleOpManual extends OpMode {
 
         // Set motor run modes (optional) - add other motors later
         shooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+
+        IMU.Parameters parameters = new IMU.Parameters(new RevHubOrientationOnRobot(
+                RevHubOrientationOnRobot.LogoFacingDirection.UP,
+                RevHubOrientationOnRobot.UsbFacingDirection.FORWARD
+        ));
+        imu.initialize(parameters);
 
         /*
          * Tell the driver that initialization is complete.
@@ -164,7 +177,7 @@ public class TeleOpManual extends OpMode {
     @Override
     public void loop() {
 
-        mecanumDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+        mecanumDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x, imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS));
 
         if (gamepad1.a) {
             intake.setPower(1);
@@ -226,24 +239,26 @@ public class TeleOpManual extends OpMode {
     public void stop() {
     }
 
-    void mecanumDrive(double forward, double strafe, double rotate) {
+    void mecanumDrive(double forward, double strafe, double rotate, double heading) {
+        // Rotate the forward and strafe inputs by the negative heading (in radians)
+        double rotX = strafe * Math.cos(-heading) - forward * Math.sin(-heading);
+        double rotY = strafe * Math.sin(-heading) + forward * Math.cos(-heading);
 
-        /* the denominator is the largest motor power (absolute value) or 1
-         * This ensures all the powers maintain the same ratio,
-         * but only if at least one is out of the range [-1, 1]
-         */
-        double denominator = Math.max(Math.abs(forward) + Math.abs(strafe) + Math.abs(rotate), 1);
+        // Optional: compensate for imperfect strafing traction on mecanum wheels
+        // rotX = rotX * 1.1;
 
-        leftFrontPower = (forward + strafe + rotate) / denominator;
-        rightFrontPower = (forward - strafe - rotate) / denominator;
-        leftBackPower = (forward - strafe + rotate) / denominator;
-        rightBackPower = (forward + strafe - rotate) / denominator;
+        // Use rotY as the new forward and rotX as the new strafe
+        double denominator = Math.max(Math.abs(rotY) + Math.abs(rotX) + Math.abs(rotate), 1);
+
+        double leftFrontPower = (rotY + rotX + rotate) / denominator;
+        double rightFrontPower = (rotY - rotX - rotate) / denominator;
+        double leftBackPower = (rotY - rotX + rotate) / denominator;
+        double rightBackPower = (rotY + rotX - rotate) / denominator;
 
         leftFrontDrive.setPower(leftFrontPower);
         rightFrontDrive.setPower(rightFrontPower);
         leftBackDrive.setPower(leftBackPower);
         rightBackDrive.setPower(rightBackPower);
-
     }
 
 }
