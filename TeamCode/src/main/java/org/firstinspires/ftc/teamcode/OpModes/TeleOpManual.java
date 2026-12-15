@@ -29,11 +29,16 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+
+import org.firstinspires.ftc.teamcode.RobotCoreClasses.RobotHardwareMap;
+import org.firstinspires.ftc.teamcode.RobotCoreClasses.Subsystems;
 
 /*
  * This file includes a teleop (driver-controlled) file for the goBILDA® Robot in 3 Days for the
@@ -87,6 +92,8 @@ public class TeleOpManual extends OpMode {
 
     public IMU imu = null;
 
+    public double feederPower = 0.8;
+
     /*
      * Code to run ONCE when the driver hits INIT
      */
@@ -116,8 +123,8 @@ public class TeleOpManual extends OpMode {
          * Reduction or 90 Deg drives may require direction flips
          */
         leftFrontDrive.setDirection(DcMotor.Direction.REVERSE);
-        rightFrontDrive.setDirection(DcMotor.Direction.FORWARD);
-        leftBackDrive.setDirection(DcMotor.Direction.REVERSE);
+        rightFrontDrive.setDirection(DcMotor.Direction.REVERSE);
+        leftBackDrive.setDirection(DcMotor.Direction.FORWARD);
         rightBackDrive.setDirection(DcMotor.Direction.FORWARD);
         shooter.setDirection(DcMotorEx.Direction.REVERSE);
         transfer2.setDirection(DcMotorEx.Direction.REVERSE);
@@ -135,11 +142,11 @@ public class TeleOpManual extends OpMode {
         intake.setPower(0);
         shooter.setPower(0);
         transfer.setPower(0);
-        currentFlowerRampPos = 0.5;
-        targetVelocity = 1675;
+        currentFlowerRampPos = 0.42;
+        targetVelocity = 1555;
         flowerRampServo.setPosition(currentFlowerRampPos);
 
-        currentHoodServoPos = 0.5;
+        currentHoodServoPos = 0.08;
         hoodServo.setPosition(currentHoodServoPos); // *test*
 
         // Set motor run modes (optional) - add other motors later
@@ -199,7 +206,7 @@ public class TeleOpManual extends OpMode {
         }
 
         if (gamepad1.x) {
-            transfer2.setPower(1);
+            transfer2.setPower(0.75);
         }
         if (gamepad1.y) {
             transfer2.setPower(0);
@@ -208,28 +215,43 @@ public class TeleOpManual extends OpMode {
         shooter.setVelocity(targetVelocity);
 
         if (gamepad1.dpad_right) {
-            currentFlowerRampPos += 0.1;
-            flowerRampServo.setPosition(currentFlowerRampPos);
+            flowerRampServo.setPosition(0);
         }
 
         if (gamepad1.dpad_left) {
-            currentFlowerRampPos -= 0.1;
-            flowerRampServo.setPosition(currentFlowerRampPos);
+            flowerRampServo.setPosition(0.42);
         }
 
         if (gamepad1.dpad_up) {
-            currentHoodServoPos += 0.05;
+            currentHoodServoPos += 0.01;
             hoodServo.setPosition(currentHoodServoPos);
         }
 
         if (gamepad1.dpad_down) {
-            currentHoodServoPos -= 0.05;
+            currentHoodServoPos -= 0.01;
             hoodServo.setPosition(currentHoodServoPos);
         }
+        if (gamepad2.dpad_up) {
+            targetVelocity += 5;
+            shooter.setVelocity(targetVelocity);
+        }
 
+        if (gamepad2.dpad_down) {
+            targetVelocity -= 5;
+            shooter.setVelocity(targetVelocity);
+        }
+        if (gamepad2.y) {
+            feederPower += 0.05;
+            transfer2.setPower(feederPower);
+        }
 
-
-
+        if (gamepad2.a) {
+            feederPower += 0.05;
+            transfer2.setPower(feederPower);
+        }
+        telemetry.addData("Shooter Velocity: ", targetVelocity);
+        telemetry.addData("Feeder Speed: ", feederPower);
+        telemetry.update();
     }
 
     /*
@@ -259,6 +281,7 @@ public class TeleOpManual extends OpMode {
         rightFrontDrive.setPower(rightFrontPower);
         leftBackDrive.setPower(leftBackPower);
         rightBackDrive.setPower(rightBackPower);
+
     }
 
 }

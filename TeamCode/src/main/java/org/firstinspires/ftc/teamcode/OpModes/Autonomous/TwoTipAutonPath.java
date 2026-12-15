@@ -13,6 +13,7 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import static com.pedropathing.ivy.pedro.PedroCommands.hold;
@@ -37,6 +38,9 @@ public class TwoTipAutonPath extends LinearOpMode {
     private final Pose shootingPoint2Control1 = poseFactory.of(59.2484, 47.6992, 0);
     private final Pose point4 = poseFactory.of(47, 125, 90);
     private final Pose point5 = poseFactory.of(58, 123, 270);
+    private final Pose parkStart = poseFactory.of(58.5, 24, 90);
+    private final Pose park = poseFactory.of(9, 97, 0);
+    private final Pose parkControl1 = poseFactory.of(22, 40, 0);
     Subsystems subsystems; // uses hardware map to form each subsystem
 
     public void resetSubsystems() { // resets all hardware to a "zero" position (no expansion)
@@ -54,29 +58,35 @@ public class TwoTipAutonPath extends LinearOpMode {
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                subsystems.shooterOn(1720), // 1720 rpm, not ticks
+                subsystems.shooterOn(1555), // 1720 rpm, not ticks
                 subsystems.shoot(),
-                waitMs(3000),
+                waitMs(2000),
                 subsystems.stopShoot(),
+
                 subsystems.intakeOn(),
                 follow(follower, collectBalls1()),
-                follow(follower, shoot1()),
-                subsystems.shoot(),
-                waitMs(3000),
-                follow(follower, collectFlowerBalls1()),
-                subsystems.stopShoot(),
-                turnTo(follower,collectFlowerBalls1().endPose().x(),collectFlowerBalls1().endPose().y(),45),
                 follow(follower, shoot2()),
                 subsystems.shoot(),
-                waitMs(3000),
-                follow(follower, collectFlowerBalls2()),
+                parallel(waitMs(2000), subsystems.flowerDown()),
                 subsystems.stopShoot(),
-                turnTo(follower,collectFlowerBalls1().endPose().x(),collectFlowerBalls2().endPose().y(),45),
-                follow(follower, shoot3()),
+
+                subsystems.intakeOn(),
+                follow(follower, collectFlowerBalls1()),
+                follow(follower, shoot2()),
                 subsystems.shoot(),
-                waitMs(3000),
+                waitMs(2000),
                 subsystems.stopShoot(),
-                subsystems.shooterOff()
+
+                subsystems.intakeOn(),
+                follow(follower, collectFlowerBalls2()),
+                follow(follower, shoot1()),
+                subsystems.shoot(),
+                waitMs(2000),
+
+                subsystems.stopShoot(),
+                subsystems.shooterOff(),
+                subsystems.transferOff(),
+                follow(follower, park())
         );
     }
 
@@ -148,5 +158,8 @@ public class TwoTipAutonPath extends LinearOpMode {
 
     public static Command turnTo(Follower follower, double x, double y, double degrees) {
         return hold(follower, new Pose(x, y, Math.toRadians(degrees)));
+    }
+    public Path park() {
+        return curve(parkStart, parkControl1, park).linear(parkStart, park);
     }
 }

@@ -27,5 +27,3 @@ android {
 dependencies {
     implementation project(':FtcRobotController')
 }
-
-apply from: "$rootDir/simloop-starter/simloop.gradle"

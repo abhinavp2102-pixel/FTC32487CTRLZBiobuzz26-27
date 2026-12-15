@@ -71,12 +71,12 @@ public class Subsystems { // fill out all subsystems
     }
 
     // *FLOWER RAMP SERVO*
-    public Command down() {
+    public Command flowerDown() {
         return Command.build()
                 .setStart(() -> robot.flowerRampServo.setPosition(robot.downPos));
     }
 
-    public Command up() {
+    public Command flowerUp() {
         return Command.build()
                 .setStart(() -> robot.flowerRampServo.setPosition(robot.upPos));
     }
@@ -95,15 +95,17 @@ public class Subsystems { // fill out all subsystems
     public Command shoot() {
         return sequential(
                 Command.build().setStart(() -> isShooting = true),
-                feederOn(),
-                transferOn()
+                intakeOn(),
+                transferOn(),
+                feederOn()
+
         );
     }
 
     public Command stopShoot() {
         return sequential(
                 feederOff(),
-                transferOff(),
+                intakeOff(),
                 Command.build().setStart(() -> isShooting = false)
         );
     }
@@ -112,7 +114,7 @@ public class Subsystems { // fill out all subsystems
     // *GETTER METHODS*
 
     public boolean ballPassed() {
-        return robot.transferSensor != null && robot.transferSensor.getDistance(DistanceUnit.MM) < robot.openTransferDistance;
+        return robot.intakeSensor != null && robot.intakeSensor.getDistance(DistanceUnit.MM) < robot.openTransferDistance;
     }
 
     public boolean ballAtShooter() {

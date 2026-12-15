@@ -1,7 +1,10 @@
 package org.firstinspires.ftc.teamcode.OpModes;
 
+import android.graphics.Path;
+
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Scheduler;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -45,12 +48,13 @@ public class TeleOpMain extends OpMode {
 
         resetSubsystems();
 
-        follower.setPose(OpModeStorage.autonomousEndPose); // sets position to end of auton
+        if(OpModeStorage.autonomousEndPose != null) {
+            follower.setPose(OpModeStorage.autonomousEndPose); // sets position to end of auton
+        } else {
+            follower.setPose(new Pose(54.775, 8.05, 90));
+        }
         Scheduler.reset();
         follower.update();
-
-
-
     }
 
     @Override
@@ -76,14 +80,10 @@ public class TeleOpMain extends OpMode {
 
         }
 
-
         if (gamepad1.xWasPressed()) {
             if (robot.transfer.getPower() == 0) Scheduler.schedule(subsystems.transferOn());
             else Scheduler.schedule(subsystems.transferOff());
         }
-
-
-
 
         if (gamepad1.rightBumperWasPressed()) {
              Scheduler.schedule(subsystems.shoot());
