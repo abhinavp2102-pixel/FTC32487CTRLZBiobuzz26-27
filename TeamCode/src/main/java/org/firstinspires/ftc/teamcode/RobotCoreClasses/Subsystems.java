@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.RobotCoreClasses;
 
 import com.pedropathing.ivy.Command;
 
+import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -94,6 +95,16 @@ public class Subsystems { // fill out all subsystems
     // *COMPOUND COMMANDS*
     public boolean isShooting = false;
 
+    public Command resetAll() {
+        return sequential(
+          intakeOff(),
+          transferOff(),
+          feederOff(),
+          shooterOff(),
+          flowerUp()
+        );
+    }
+
     public Command spinUp() {
         return shooterOn(robot.baseVelocity);
     }
@@ -106,7 +117,6 @@ public class Subsystems { // fill out all subsystems
                 intakeOn(),
                 transferOn(),
                 feederOn()
-
         );
     }
 

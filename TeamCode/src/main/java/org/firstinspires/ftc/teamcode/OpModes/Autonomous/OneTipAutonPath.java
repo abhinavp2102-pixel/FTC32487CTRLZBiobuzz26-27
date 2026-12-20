@@ -8,6 +8,7 @@ import org.firstinspires.ftc.teamcode.RobotCoreClasses.OpModeStorage;
 import org.firstinspires.ftc.teamcode.RobotCoreClasses.RobotHardwareMap;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
+import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
@@ -32,11 +33,11 @@ public class OneTipAutonPath extends LinearOpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     // *IMPORTANT* pedro docs says this is incorrect, visualizer values are below
-    private final Pose start = poseFactory.of(54.775, 8.05, 90);
-    private final Pose shoot1 = poseFactory.of(58.5, 24, 90);
-    private final Pose parkStart = poseFactory.of(58.5, 24, 90);
-    private final Pose park = poseFactory.of(9, 97, 0);
-    private final Pose parkControl1 = poseFactory.of(22, 40, 0);
+    private final Pose start = poseFactory.of(53, 8.6, 90);
+    private final Pose path1 = poseFactory.of(58, 22.5, 90);
+    private final Pose point2Start = poseFactory.of(58, 22.5, 90);
+    private final Pose point2 = poseFactory.of(7.75, 97.75, 90);
+    private final Pose point2Control1 = poseFactory.of(7.75, 22.75, 0);
     Subsystems subsystems; // uses hardware map to form each subsystem
 
     public void resetSubsystems() { // resets all hardware to a "zero" position (no expansion)
@@ -54,9 +55,9 @@ public class OneTipAutonPath extends LinearOpMode {
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
+                subsystems.resetAll(),
                 subsystems.spinUp(),
-                subsystems.shooterOn(1555),
-                follow(follower, shoot1()),
+                follow(follower, shoot()),
                 subsystems.shoot(),
                 waitMs(2000),
                 subsystems.stopShoot(),
@@ -86,6 +87,7 @@ public class OneTipAutonPath extends LinearOpMode {
         while (opModeIsActive() && !isStopRequested()) {
             follower.update();
             Scheduler.execute();
+            subsystems.updateNumBalls();
 
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
@@ -107,11 +109,11 @@ public class OneTipAutonPath extends LinearOpMode {
 
 
 
-    public Path shoot1() {
-        return line(start, shoot1).constant(shoot1);
+    public Path shoot() {
+        return Paths.line(start, path1).linear(start, path1);
     }
 
     public Path park() {
-        return curve(parkStart, parkControl1, park).linear(parkStart, park);
+        return Paths.curve(point2Start, point2Control1, point2).linear(point2Start, point2);
     }
 }

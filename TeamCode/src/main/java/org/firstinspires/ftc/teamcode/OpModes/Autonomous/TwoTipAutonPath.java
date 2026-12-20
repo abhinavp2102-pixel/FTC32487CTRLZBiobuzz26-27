@@ -6,6 +6,7 @@ import org.firstinspires.ftc.teamcode.RobotCoreClasses.OpModeStorage;
 import org.firstinspires.ftc.teamcode.RobotCoreClasses.RobotHardwareMap;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
+import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
@@ -16,32 +17,35 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-import static com.pedropathing.ivy.pedro.PedroCommands.hold;
 import static com.pedropathing.ivy.commands.Commands.*;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.teamcode.RobotCoreClasses.Subsystems;
 
-@Autonomous(name = "AutoPath", group = "Autonomous")
+@Autonomous(name = "TwoTipAutoPath", group = "Autonomous")
 public class TwoTipAutonPath extends LinearOpMode {
 
     private Follower follower;
+    private Subsystems subsystems; // uses hardware map to form each subsystem
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     // *IMPORTANT* pedro docs says this is incorrect, visualizer values are below
-    private final Pose point1 = poseFactory.of(9, 9, 90);
-    private final Pose shootingPoint1 = poseFactory.of(58, 9, 90);
-    private final Pose point2 = poseFactory.of(94, 15, 270);
-    private final Pose shootingPoint2 = poseFactory.of(58, 123, 270);
-    private final Pose shootingPoint2Control1 = poseFactory.of(59.2484, 47.6992, 0);
-    private final Pose point4 = poseFactory.of(47, 125, 90);
-    private final Pose point5 = poseFactory.of(58, 123, 270);
-    private final Pose parkStart = poseFactory.of(58.5, 24, 90);
-    private final Pose park = poseFactory.of(9, 97, 0);
-    private final Pose parkControl1 = poseFactory.of(22, 40, 0);
-    Subsystems subsystems; // uses hardware map to form each subsystem
+    private final Pose start = poseFactory.of(53, 8.6, 90);
+    private final Pose shoot1 = poseFactory.of(58, 22.5, 90);
+    private final Pose flowerReady1Start = poseFactory.of(58, 22.5, 90);
+    private final Pose flowerReady1 = poseFactory.of(16.75, 46.75, 0);
+    private final Pose backUp1 = poseFactory.of(10.6, 46.75, 0);
+    private final Pose flowerCollect1 = poseFactory.of(16.75, 46.75, 0);
+    private final Pose shoot2Start = poseFactory.of(16.75, 46.75, 0);
+    private final Pose shoot2 = poseFactory.of(58, 119, 270);
+    private final Pose shoot2Control1 = poseFactory.of(16.75, 118.75, 0);
+    private final Pose point6 = poseFactory.of(46.75, 124.75, 270);
+    private final Pose backUp2 = poseFactory.of(46.75, 130.75, 270);
+    private final Pose collectFlower2 = poseFactory.of(46.75, 124.75, 270);
+    private final Pose readyFlower2 = poseFactory.of(58, 119, 270);
+    private final Pose park = poseFactory.of(7.75, 118.75, 270);
 
     public void resetSubsystems() { // resets all hardware to a "zero" position (no expansion)
         if (subsystems.resetMaster()) {
@@ -58,34 +62,55 @@ public class TwoTipAutonPath extends LinearOpMode {
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                subsystems.shooterOn(1555), // 1720 rpm, not ticks
-                subsystems.shoot(),
-                waitMs(2000),
-                subsystems.stopShoot(),
+                subsystems.resetAll(),
+                subsystems.spinUp(),
 
-                subsystems.intakeOn(),
-                follow(follower, collectBalls1()),
-                follow(follower, shoot2()),
-                subsystems.shoot(),
-                parallel(waitMs(2000), subsystems.flowerDown()),
-                subsystems.stopShoot(),
-
-                subsystems.intakeOn(),
-                follow(follower, collectFlowerBalls1()),
-                follow(follower, shoot2()),
-                subsystems.shoot(),
-                waitMs(2000),
-                subsystems.stopShoot(),
-
-                subsystems.intakeOn(),
-                follow(follower, collectFlowerBalls2()),
+                // === SHOOT 1 ===
                 follow(follower, shoot1()),
                 subsystems.shoot(),
                 waitMs(2000),
-
                 subsystems.stopShoot(),
-                subsystems.shooterOff(),
+
+                // === FLOWER 1 INTAKE ===
+                follow(follower, flowerReady1()),
+                follow(follower, backUp1()),
+                subsystems.intakeOn(),
+                subsystems.transferOn(),
+                parallel(
+                        follow(follower, flowerCollect1()),
+                        subsystems.flowerDown()
+                ),
+                waitMs(1500),
+                subsystems.intakeOff(),
                 subsystems.transferOff(),
+                subsystems.flowerUp(),
+
+                // === SHOOT 2 (FLOWER 1 BALLS) ===
+                follow(follower, shoot2()),
+                subsystems.shoot(),
+                waitMs(2000),
+                subsystems.stopShoot(),
+
+                // === FLOWER 2 INTAKE ===
+                follow(follower, path6()),
+                follow(follower, backUp2()),
+                subsystems.intakeOn(),
+                subsystems.transferOn(),
+                parallel(
+                        follow(follower, collectFlower2()),
+                        subsystems.flowerDown()
+                ),
+                waitMs(1500),
+                subsystems.intakeOff(),
+                subsystems.transferOff(),
+                subsystems.flowerUp(),
+
+                // === SHOOT 3 & PARK ===
+                follow(follower, readyFlower2()),
+                subsystems.shoot(),
+                waitMs(2000),
+                subsystems.stopShoot(),
+                subsystems.stopSpin(),
                 follow(follower, park())
         );
     }
@@ -100,7 +125,7 @@ public class TwoTipAutonPath extends LinearOpMode {
         resetSubsystems(); // resets all subsystems to zero before auton
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
-        follower.setPose(shootingPoint1); // try and use limelight for proper positioning
+        follower.setPose(start); // try and use limelight for proper positioning
         follower.update();
 
         waitForStart();
@@ -110,6 +135,7 @@ public class TwoTipAutonPath extends LinearOpMode {
 
         while (opModeIsActive() && !isStopRequested()) {
             follower.update();
+            subsystems.updateNumBalls();
             Scheduler.execute();
 
             telemetry.addData("x", follower.pose().x());
@@ -132,34 +158,43 @@ public class TwoTipAutonPath extends LinearOpMode {
 
 
 
-    public Path collectBalls1() { // go to balls on the start side on the field (start intake before)
-        return line(shootingPoint1, point1).constant(point1);
+    public Path shoot1() {
+        return Paths.line(start, shoot1).linear(start, shoot1);
     }
 
-    public Path shoot1() { // return to starting position, which is shootPose
-        return line(point1, shootingPoint1).constant(shootingPoint1);
+    public Path flowerReady1() {
+        return Paths.line(flowerReady1Start, flowerReady1).linear(flowerReady1Start, flowerReady1);
     }
 
-    public Path collectFlowerBalls1() { // go to nearest flower
-        return line(shootingPoint1, point2).linear(shootingPoint1, point2);
+    public Path backUp1() {
+        return Paths.line(flowerReady1, backUp1).constant(backUp1);
     }
 
-    public Path shoot2() { // curve to other side and shoot (may hit other robots)
-        return curve(point2, shootingPoint2Control1, shootingPoint2).constant(shootingPoint2);
+    public Path flowerCollect1() {
+        return Paths.line(backUp1, flowerCollect1).constant(flowerCollect1);
     }
 
-    public Path collectFlowerBalls2() { // go to nearest flower
-        return line(shootingPoint2, point4).linear(shootingPoint2, point4);
+    public Path shoot2() {
+        return Paths.curve(shoot2Start, shoot2Control1, shoot2).linear(shoot2Start, shoot2);
     }
 
-    public Path shoot3() { // return to shooting pose
-        return line(point4, point5).linear(point4, point5);
+    public Path path6() {
+        return Paths.line(shoot2, point6).constant(point6);
     }
 
-    public static Command turnTo(Follower follower, double x, double y, double degrees) {
-        return hold(follower, new Pose(x, y, Math.toRadians(degrees)));
+    public Path backUp2() {
+        return Paths.line(point6, backUp2).constant(backUp2);
     }
+
+    public Path collectFlower2() {
+        return Paths.line(backUp2, collectFlower2).constant(collectFlower2);
+    }
+
+    public Path readyFlower2() {
+        return Paths.line(collectFlower2, readyFlower2).constant(readyFlower2);
+    }
+
     public Path park() {
-        return curve(parkStart, parkControl1, park).linear(parkStart, park);
+        return Paths.line(readyFlower2, park).constant(park);
     }
 }
