@@ -59,6 +59,10 @@ public class Subsystems { // fill out all subsystems
         return Command.build()
                 .setStart(() -> robot.transfer.setPower(0));
     }
+    public Command transferReverse() {
+        return Command.build()
+                .setStart(() -> robot.transfer.setPower(-1));
+    }
 
     // *FEEDER*
     public Command feederOn() {
@@ -68,6 +72,10 @@ public class Subsystems { // fill out all subsystems
     public Command feederOff() {
         return Command.build()
                 .setStart(() -> robot.feeder.setPower(0));
+    }
+    public Command feederReverse() {
+        return Command.build()
+                .setStart(() -> robot.feeder.setPower(-1));
     }
 
     // *FLOWER RAMP SERVO*
@@ -107,6 +115,14 @@ public class Subsystems { // fill out all subsystems
                 feederOff(),
                 intakeOff(),
                 Command.build().setStart(() -> isShooting = false)
+        );
+    }
+
+    public Command ejectBalls() {
+        return sequential(
+                intakeReverse(),
+                transferReverse(),
+                feederReverse()
         );
     }
 
