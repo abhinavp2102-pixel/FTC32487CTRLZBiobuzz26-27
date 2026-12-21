@@ -32,13 +32,8 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-
-import org.firstinspires.ftc.teamcode.RobotCoreClasses.RobotHardwareMap;
-import org.firstinspires.ftc.teamcode.RobotCoreClasses.Subsystems;
 
 /*
  * This file includes a teleop (driver-controlled) file for the goBILDA® Robot in 3 Days for the
@@ -80,7 +75,7 @@ public class TeleOpManual extends OpMode {
     private final boolean previousDpadDown = false;
     private double targetVelocity;
     public DcMotorEx transfer = null;
-    public DcMotorEx transfer2 = null;
+    public DcMotorEx feeder = null;
 
 
     public Servo hoodServo = null;
@@ -108,9 +103,12 @@ public class TeleOpManual extends OpMode {
         intake = hardwareMap.get(DcMotorEx.class, "intake");
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
         transfer = hardwareMap.get(DcMotorEx.class, "transfer");
-        transfer2 = hardwareMap.get(DcMotorEx.class, "transfer_two");
+        feeder = hardwareMap.get(DcMotorEx.class, "feeder");
 
-        flowerRampServo = hardwareMap.get(Servo.class, "flower_ramp_servo");
+        flowerRampServo = hardwareMap.get(Servo.class, "flower_ramp_servo")
+
+
+        ;
         hoodServo = hardwareMap.get(Servo.class, "hood_servo");
 
         imu = hardwareMap.get(IMU.class, "imu");
@@ -127,7 +125,9 @@ public class TeleOpManual extends OpMode {
         leftBackDrive.setDirection(DcMotor.Direction.FORWARD);
         rightBackDrive.setDirection(DcMotor.Direction.FORWARD);
         shooter.setDirection(DcMotorEx.Direction.REVERSE);
-        transfer2.setDirection(DcMotorEx.Direction.REVERSE);
+        feeder.setDirection(DcMotorEx.Direction.FORWARD);
+        intake.setDirection(DcMotorEx.Direction.REVERSE);
+        transfer.setDirection(DcMotorEx.Direction.REVERSE);
 
         /*
          * Setting zeroPowerBehavior to BRAKE enables a "brake mode". This causes the motor to
@@ -142,7 +142,7 @@ public class TeleOpManual extends OpMode {
         intake.setPower(0);
         shooter.setPower(0);
         transfer.setPower(0);
-        currentFlowerRampPos = 0.42;
+        currentFlowerRampPos = 0.47;
         targetVelocity = 1555;
         flowerRampServo.setPosition(currentFlowerRampPos);
 
@@ -197,7 +197,7 @@ public class TeleOpManual extends OpMode {
         }
 
         if (gamepad1.left_bumper) {
-            transfer2.setPower(-1);
+            feeder.setPower(-1);
         }
 
         if (gamepad1.right_bumper) {
@@ -206,10 +206,10 @@ public class TeleOpManual extends OpMode {
         }
 
         if (gamepad1.x) {
-            transfer2.setPower(0.75);
+            feeder.setPower(0.75);
         }
         if (gamepad1.y) {
-            transfer2.setPower(0);
+            feeder.setPower(0);
         }
 
         shooter.setVelocity(targetVelocity);
@@ -219,7 +219,7 @@ public class TeleOpManual extends OpMode {
         }
 
         if (gamepad1.dpad_left) {
-            flowerRampServo.setPosition(0.42);
+            flowerRampServo.setPosition(0.47);
         }
 
         if (gamepad1.dpad_up) {
@@ -242,12 +242,12 @@ public class TeleOpManual extends OpMode {
         }
         if (gamepad2.y) {
             feederPower += 0.05;
-            transfer2.setPower(feederPower);
+            feeder.setPower(feederPower);
         }
 
         if (gamepad2.a) {
             feederPower += 0.05;
-            transfer2.setPower(feederPower);
+            feeder.setPower(feederPower);
         }
         telemetry.addData("Shooter Velocity: ", targetVelocity);
         telemetry.addData("Feeder Speed: ", feederPower);
@@ -272,10 +272,10 @@ public class TeleOpManual extends OpMode {
         // Use rotY as the new forward and rotX as the new strafe
         double denominator = Math.max(Math.abs(rotY) + Math.abs(rotX) + Math.abs(rotate), 1);
 
-        double leftFrontPower = (rotY + rotX + rotate) / denominator;
-        double rightFrontPower = (rotY - rotX - rotate) / denominator;
-        double leftBackPower = (rotY - rotX + rotate) / denominator;
-        double rightBackPower = (rotY + rotX - rotate) / denominator;
+        double leftFrontPower  = (-rotY - rotX - rotate) / denominator;
+        double rightFrontPower = (-rotY + rotX + rotate) / denominator;
+        double leftBackPower   = ( rotY - rotX + rotate) / denominator;
+        double rightBackPower  = ( rotY + rotX - rotate) / denominator;
 
         leftFrontDrive.setPower(leftFrontPower);
         rightFrontDrive.setPower(rightFrontPower);

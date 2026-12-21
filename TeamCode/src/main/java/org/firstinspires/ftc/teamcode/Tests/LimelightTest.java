@@ -26,7 +26,7 @@ public class LimelightTest extends OpMode {
         limelight.pipelineSwitch(0);
         limelight.start();
 
-        light = hardwareMap.get(Servo.class, "light");
+        light = hardwareMap.get(Servo.class, "rgb_light");
 
     }
 

@@ -34,7 +34,7 @@ public class ShooterTest extends OpMode {
         intake = hardwareMap.get(DcMotorEx.class, "intake");
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
         transfer = hardwareMap.get(DcMotorEx.class, "transfer");
-        feeder = hardwareMap.get(DcMotorEx.class, "transfer_two");
+        feeder = hardwareMap.get(DcMotorEx.class, "feeder");
         shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
         // Essential for setVelocity() to work properly using the internal PID coefficients

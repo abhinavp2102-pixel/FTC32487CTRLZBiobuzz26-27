@@ -19,7 +19,7 @@ public class RobotHardwareMap {
 
     public DcMotorEx intake = null;
     public DcMotorEx shooter = null;
-    public double baseVelocity = 1555;
+    public double baseVelocity = 1525;
     public DcMotorEx transfer = null;
     public DcMotorEx feeder = null;
     public Servo hoodServo = null;
@@ -55,7 +55,7 @@ public class RobotHardwareMap {
         intake = hwMap.get(DcMotorEx.class, "intake");
         shooter = hwMap.get(DcMotorEx.class, "shooter");
         transfer = hwMap.get(DcMotorEx.class, "transfer");
-        feeder = hwMap.get(DcMotorEx.class, "transfer_two");
+        feeder = hwMap.get(DcMotorEx.class, "feeder");
 
         hoodServo = hwMap.get(Servo.class, "hood_servo");
         flowerRampServo = hwMap.get(Servo.class, "flower_ramp_servo");

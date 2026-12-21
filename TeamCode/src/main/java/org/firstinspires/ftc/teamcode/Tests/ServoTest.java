@@ -16,7 +16,7 @@ public class ServoTest extends OpMode { // temporary file to test servo position
     @Override
     public void init() {
 
-        servo = hardwareMap.get(Servo.class, "servo");
+        servo = hardwareMap.get(Servo.class, "flower_ramp_servo");
         pos = 0;
         servo.setPosition(pos);
 

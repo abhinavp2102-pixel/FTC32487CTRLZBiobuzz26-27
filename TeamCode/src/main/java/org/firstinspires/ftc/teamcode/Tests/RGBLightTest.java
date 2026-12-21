@@ -47,7 +47,7 @@ public class RGBLightTest extends OpMode {
             switch (states) {
                 case ERROR:
                     telemetry.addData("Expected Color:", "Red, Error");
-                    rgbLight.setPosition(0.277);
+                    rgbLight.setPosition(0.3);
                     break;
                 case READY:
                     telemetry.addData("Expected Color:", "Green, Ready");

@@ -34,7 +34,7 @@ public class Subsystems { // fill out all subsystems
     }
     public Command intakeReverse() {
         return Command.build()
-                .setStart(() -> robot.intake.setPower(-1));
+                .setStart(() -> robot.intake.setPower(-0.5));
     }
     public Command intakeOff() {
         return Command.build()
@@ -54,7 +54,7 @@ public class Subsystems { // fill out all subsystems
     // *TRANSFER*
     public Command transferOn() {
         return Command.build()
-                .setStart(() -> robot.transfer.setPower(1));
+                .setStart(() -> robot.transfer.setPower(0.75));
     }
     public Command transferOff() {
         return Command.build()
@@ -124,6 +124,7 @@ public class Subsystems { // fill out all subsystems
         return sequential(
                 feederOff(),
                 intakeOff(),
+                transferOff(),
                 Command.build().setStart(() -> isShooting = false)
         );
     }
@@ -133,6 +134,20 @@ public class Subsystems { // fill out all subsystems
                 intakeReverse(),
                 transferReverse(),
                 feederReverse()
+        );
+    }
+
+    public Command pathwayOn() {
+        return sequential(
+                intakeOn(),
+                transferOn()
+        );
+    }
+
+    public Command pathwayOff() {
+        return sequential(
+                intakeOff(),
+                transferOff()
         );
     }
 
