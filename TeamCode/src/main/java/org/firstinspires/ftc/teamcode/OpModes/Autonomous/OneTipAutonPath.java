@@ -2,8 +2,6 @@
 
 package org.firstinspires.ftc.teamcode.OpModes.Autonomous;
 
-import static com.pedropathing.api.Paths.*;
-
 import org.firstinspires.ftc.teamcode.RobotCoreClasses.OpModeStorage;
 import org.firstinspires.ftc.teamcode.RobotCoreClasses.RobotHardwareMap;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -70,7 +68,7 @@ public class OneTipAutonPath extends LinearOpMode {
     public void runOpMode() {
 
         RobotHardwareMap robot = new RobotHardwareMap(); // contains all motors and servos
-        robot.init(hardwareMap);
+        robot.initialize(hardwareMap);
 
         subsystems = new Subsystems(robot); // stores hardware into class with commands
         resetSubsystems(); // resets all subsystems to zero before auton

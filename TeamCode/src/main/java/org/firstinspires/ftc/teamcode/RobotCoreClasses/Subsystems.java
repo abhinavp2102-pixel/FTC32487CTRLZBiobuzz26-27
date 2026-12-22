@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode.RobotCoreClasses;
 
 import com.pedropathing.ivy.Command;
 
-import static com.pedropathing.ivy.groups.Groups.parallel;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -13,6 +13,12 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 
 
 public class Subsystems { // fill out all subsystems
+
+    public double hoodPos = 0.08;
+    public boolean lastTransferDetected = false;
+    public boolean isShooterReady = false;
+    public boolean lastShooterDetected = false;
+    public int ballCount = 0; // uses both Transfer and Shooter sensors.
 
     private final RobotHardwareMap robot;
 
@@ -82,12 +88,12 @@ public class Subsystems { // fill out all subsystems
     // *FLOWER RAMP SERVO*
     public Command flowerDown() {
         return Command.build()
-                .setStart(() -> robot.flowerRampServo.setPosition(robot.downPos));
+                .setStart(() -> robot.flowerRampServo.setPosition(RobotHardwareMap.DOWN_POS));
     }
 
     public Command flowerUp() {
         return Command.build()
-                .setStart(() -> robot.flowerRampServo.setPosition(robot.upPos));
+                .setStart(() -> robot.flowerRampServo.setPosition(RobotHardwareMap.UP_POS));
     }
 
 
@@ -106,7 +112,7 @@ public class Subsystems { // fill out all subsystems
     }
 
     public Command spinUp() {
-        return shooterOn(robot.baseVelocity);
+        return shooterOn(RobotHardwareMap.BASE_VELOCITY);
     }
     public Command stopSpin() {
         return shooterOff();
@@ -133,7 +139,9 @@ public class Subsystems { // fill out all subsystems
         return sequential(
                 intakeReverse(),
                 transferReverse(),
-                feederReverse()
+                feederReverse(),
+                waitMs(500),
+                pathwayOff()
         );
     }
 
@@ -155,11 +163,11 @@ public class Subsystems { // fill out all subsystems
     // *GETTER METHODS*
 
     public boolean ballPassed() {
-        return robot.intakeSensor != null && robot.intakeSensor.getDistance(DistanceUnit.MM) < robot.openTransferDistance;
+        return robot.intakeSensor != null && robot.intakeSensor.getDistance(DistanceUnit.MM) < RobotHardwareMap.OPEN_TRANSFER_DISTANCE;
     }
 
     public boolean ballAtShooter() {
-        return robot.shooterSensor != null && robot.shooterSensor.getDistance(DistanceUnit.MM) < robot.openShooterDistance;
+        return robot.shooterSensor != null && robot.shooterSensor.getDistance(DistanceUnit.MM) < RobotHardwareMap.OPEN_SHOOTER_DISTANCE;
     }
 
     public void updateNumBalls() {
@@ -167,30 +175,30 @@ public class Subsystems { // fill out all subsystems
         boolean currentlyShooter = ballAtShooter();
 
         // 1. Ball entered transfer -> Increment
-        if (currentlyTransfer && !robot.lastTransferDetected) {
-            robot.ballCount++;
+        if (currentlyTransfer && !lastTransferDetected) {
+            ballCount++;
         }
 
         // 2. Guarantee at least 1 ball if sitting at shooter
         if (currentlyShooter) {
-            robot.ballCount = Math.max(1, robot.ballCount);
+            ballCount = Math.max(1, ballCount);
         }
 
         // 3. Ball left the shooter -> Decrement (Optional)
-        if (isShooting && !currentlyShooter && robot.lastShooterDetected) {
-            robot.ballCount = Math.max(0, robot.ballCount - 1);
+        if (isShooting && !currentlyShooter && lastShooterDetected) {
+            ballCount = Math.max(0, ballCount - 1);
         }
 
-        robot.lastTransferDetected = currentlyTransfer;
-        robot.lastShooterDetected = currentlyShooter;
+        lastTransferDetected = currentlyTransfer;
+        lastShooterDetected = currentlyShooter;
     }
 
     public int getNumBalls() { // Returns number of balls stored
-        return robot.ballCount;
+        return ballCount;
     }
 
     public void resetBallCount (int resetNum) { // Should be 4 or 0;
-        robot.ballCount = resetNum;
+        ballCount = resetNum;
     }
 
     // *LIMELIGHT METHODS AND COMMANDS*

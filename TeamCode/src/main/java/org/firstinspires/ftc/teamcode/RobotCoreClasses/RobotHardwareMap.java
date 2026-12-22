@@ -1,14 +1,14 @@
 package org.firstinspires.ftc.teamcode.RobotCoreClasses;
 
 
+import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
-import com.qualcomm.hardware.rev.Rev2mDistanceSensor;
 import com.qualcomm.hardware.rev.RevColorSensorV3;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
-
+@Config
 public class RobotHardwareMap {
     // Define your hardware components
 
@@ -19,21 +19,20 @@ public class RobotHardwareMap {
 
     public DcMotorEx intake = null;
     public DcMotorEx shooter = null;
-    public double baseVelocity = 1525;
+    public static double BASE_VELOCITY = 1525;
     public DcMotorEx transfer = null;
     public DcMotorEx feeder = null;
     public Servo hoodServo = null;
+
     public Servo flowerRampServo = null;
-    public double downPos = 0;
-    public double upPos = 0.42;
+    public static double DOWN_POS = 0;
+    public static double UP_POS = 0.42;
     public RevColorSensorV3 intakeSensor;
-    public double openTransferDistance = 71.12;
-    public boolean lastTransferDetected = false;
+    public static double OPEN_TRANSFER_DISTANCE = 71.12;
+
     public RevColorSensorV3 shooterSensor;
-    public double openShooterDistance = 71.12;
-    public boolean isShooterReady = false;
-    public boolean lastShooterDetected = false;
-    public int ballCount = 0; // uses both Transfer and Shooter sensors.
+    public static double OPEN_SHOOTER_DISTANCE = 71.12;
+
     public Limelight3A limelight = null;
 
     // Local copy of the hardware map
@@ -43,7 +42,7 @@ public class RobotHardwareMap {
     public RobotHardwareMap() {
     }
     // Initialize the hardware
-    public void init(HardwareMap ahwMap) {
+    public void initialize(HardwareMap ahwMap) {
         hwMap = ahwMap;
 
         // Define and Initialize Motors/Servos using the configuration names
@@ -91,8 +90,8 @@ public class RobotHardwareMap {
         feeder.setPower(0);
 
         // Set servos to ready position
-        hoodServo.setPosition(0.07); // *test*
-        flowerRampServo.setPosition(0.5); // *test*
+        hoodServo.setPosition(0.08); // *test*
+        flowerRampServo.setPosition(UP_POS); // *test*
 
         // Set motor run modes (optional) - add other motors later
         shooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);

@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.OpModes;
 
-import android.graphics.Path;
-
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
@@ -44,7 +42,7 @@ public class TeleOpMain extends OpMode {
         follower = Constants.create(hardwareMap);
 
         robot = new RobotHardwareMap();
-        robot.init(hardwareMap);
+        robot.initialize(hardwareMap);
 
         resetSubsystems();
 
@@ -59,7 +57,7 @@ public class TeleOpMain extends OpMode {
 
     @Override
     public void start() {
-        robot.shooter.setVelocity(robot.baseVelocity);
+        robot.shooter.setVelocity(robot.BASE_VELOCITY);
     }
 
     @Override

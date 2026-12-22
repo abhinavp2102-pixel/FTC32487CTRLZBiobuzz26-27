@@ -15,7 +15,7 @@ public class SensorTest extends OpMode {
 
     @Override
     public void init() {
-        sensor = hardwareMap.get(RevColorSensorV3.class, "sensor");
+        sensor = hardwareMap.get(RevColorSensorV3.class, "intake_sensor");
     }
 
     @Override

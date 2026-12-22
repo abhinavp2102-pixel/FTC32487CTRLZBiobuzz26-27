@@ -119,7 +119,7 @@ public class TwoTipAutonPath extends LinearOpMode {
     public void runOpMode() {
 
         RobotHardwareMap robot = new RobotHardwareMap(); // contains all motors and servos
-        robot.init(hardwareMap);
+        robot.initialize(hardwareMap);
 
         subsystems = new Subsystems(robot); // stores hardware into class with commands
         resetSubsystems(); // resets all subsystems to zero before auton

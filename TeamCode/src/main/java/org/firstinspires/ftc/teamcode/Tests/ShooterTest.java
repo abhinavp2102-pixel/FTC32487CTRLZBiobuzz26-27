@@ -11,7 +11,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 @Config
-@TeleOp(name = "ShooterTest", group="Test")
+@TeleOp(name = "ShootingTest", group="Test")
 public class ShooterTest extends OpMode {
 
     public static double TARGET_VELOCITY = 1600;
@@ -49,7 +49,7 @@ public class ShooterTest extends OpMode {
 
         intake.setPower(1);
         transfer.setPower(1);
-        feeder.setPower(0.5);
+        feeder.setPower(1);
 
 
         hoodServo = hardwareMap.get(Servo.class, "hood_servo");

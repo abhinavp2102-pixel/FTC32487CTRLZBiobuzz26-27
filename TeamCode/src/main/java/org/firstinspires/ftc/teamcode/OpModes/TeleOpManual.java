@@ -105,10 +105,7 @@ public class TeleOpManual extends OpMode {
         transfer = hardwareMap.get(DcMotorEx.class, "transfer");
         feeder = hardwareMap.get(DcMotorEx.class, "feeder");
 
-        flowerRampServo = hardwareMap.get(Servo.class, "flower_ramp_servo")
-
-
-        ;
+        flowerRampServo = hardwareMap.get(Servo.class, "flower_ramp_servo");
         hoodServo = hardwareMap.get(Servo.class, "hood_servo");
 
         imu = hardwareMap.get(IMU.class, "imu");
@@ -206,7 +203,7 @@ public class TeleOpManual extends OpMode {
         }
 
         if (gamepad1.x) {
-            feeder.setPower(0.75);
+            feeder.setPower(1);
         }
         if (gamepad1.y) {
             feeder.setPower(0);
@@ -249,6 +246,11 @@ public class TeleOpManual extends OpMode {
             feederPower += 0.05;
             feeder.setPower(feederPower);
         }
+
+        if (gamepad1.options || gamepad1.back) {
+            imu.resetYaw();
+        }
+
         telemetry.addData("Shooter Velocity: ", targetVelocity);
         telemetry.addData("Feeder Speed: ", feederPower);
         telemetry.update();
@@ -262,26 +264,23 @@ public class TeleOpManual extends OpMode {
     }
 
     void mecanumDrive(double forward, double strafe, double rotate, double heading) {
-        // Rotate the forward and strafe inputs by the negative heading (in radians)
+        // 1. Field-centric vector rotation
         double rotX = strafe * Math.cos(-heading) - forward * Math.sin(-heading);
         double rotY = strafe * Math.sin(-heading) + forward * Math.cos(-heading);
 
-        // Optional: compensate for imperfect strafing traction on mecanum wheels
-        // rotX = rotX * 1.1;
+        // 2. Normalize wheel powers
+        double denominator = Math.max(Math.abs(rotY) + Math.abs(rotX) + Math.abs(rotate), 1.0);
 
-        // Use rotY as the new forward and rotX as the new strafe
-        double denominator = Math.max(Math.abs(rotY) + Math.abs(rotX) + Math.abs(rotate), 1);
-
-        double leftFrontPower  = (-rotY - rotX - rotate) / denominator;
-        double rightFrontPower = (-rotY + rotX + rotate) / denominator;
-        double leftBackPower   = ( rotY - rotX + rotate) / denominator;
-        double rightBackPower  = ( rotY + rotX - rotate) / denominator;
+        // 3. Wheel power equations (works with your current init() directions)
+        double leftFrontPower  = (rotY + rotX + rotate) / denominator;
+        double rightFrontPower = (rotY - rotX - rotate) / denominator;
+        double leftBackPower   = (rotY - rotX + rotate) / denominator;
+        double rightBackPower  = (rotY + rotX - rotate) / denominator;
 
         leftFrontDrive.setPower(leftFrontPower);
         rightFrontDrive.setPower(rightFrontPower);
         leftBackDrive.setPower(leftBackPower);
         rightBackDrive.setPower(rightBackPower);
-
     }
 
 }
