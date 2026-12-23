@@ -36,64 +36,78 @@ public class Subsystems { // fill out all subsystems
     // *INTAKE*
     public Command intakeOn() {
         return Command.build()
-                .setStart(() -> robot.intake.setPower(1));
+                .setStart(() -> robot.intake.setPower(1))
+                .setDone(() -> true);
     }
     public Command intakeReverse() {
         return Command.build()
-                .setStart(() -> robot.intake.setPower(-0.5));
+                .setStart(() -> robot.intake.setPower(-0.5))
+                .setDone(() -> true);
     }
     public Command intakeOff() {
         return Command.build()
-                .setStart(() -> robot.intake.setPower(0));
+                .setStart(() -> robot.intake.setPower(0))
+                .setDone(() -> true);
     }
+
 
     // *SHOOTER*
     public Command shooterOn(double target) {
         return Command.build()
-                .setStart(() -> robot.shooter.setVelocity(target));
+                .setStart(() -> robot.shooter.setVelocity(target))
+                .setDone(() -> true);
     }
     public Command shooterOff() {
         return Command.build()
-                .setStart(() -> robot.shooter.setVelocity(0));
+                .setStart(() -> robot.shooter.setVelocity(0))
+                .setDone(() -> true);
     }
 
     // *TRANSFER*
     public Command transferOn() {
         return Command.build()
-                .setStart(() -> robot.transfer.setPower(0.75));
+                .setStart(() -> robot.transfer.setPower(0.75))
+                .setDone(() -> true);
     }
     public Command transferOff() {
         return Command.build()
-                .setStart(() -> robot.transfer.setPower(0));
+                .setStart(() -> robot.transfer.setPower(0))
+                .setDone(() -> true);
     }
     public Command transferReverse() {
         return Command.build()
-                .setStart(() -> robot.transfer.setPower(-1));
+                .setStart(() -> robot.transfer.setPower(-1))
+                .setDone(() -> true);
     }
 
     // *FEEDER*
     public Command feederOn() {
         return Command.build()
-                .setStart(() -> robot.feeder.setPower(1));
+                .setStart(() -> robot.feeder.setPower(1))
+                .setDone(() -> true);
     }
     public Command feederOff() {
         return Command.build()
-                .setStart(() -> robot.feeder.setPower(0));
+                .setStart(() -> robot.feeder.setPower(0))
+                .setDone(() -> true);
     }
     public Command feederReverse() {
         return Command.build()
-                .setStart(() -> robot.feeder.setPower(-1));
+                .setStart(() -> robot.feeder.setPower(-1))
+                .setDone(() -> true);
     }
 
     // *FLOWER RAMP SERVO*
     public Command flowerDown() {
         return Command.build()
-                .setStart(() -> robot.flowerRampServo.setPosition(RobotHardwareMap.DOWN_POS));
+                .setStart(() -> robot.flowerRampServo.setPosition(RobotHardwareMap.DOWN_POS))
+                .setDone(() -> true);
     }
 
     public Command flowerUp() {
         return Command.build()
-                .setStart(() -> robot.flowerRampServo.setPosition(RobotHardwareMap.UP_POS));
+                .setStart(() -> robot.flowerRampServo.setPosition(RobotHardwareMap.UP_POS))
+                .setDone(() -> true);
     }
 
 
@@ -119,7 +133,7 @@ public class Subsystems { // fill out all subsystems
     }
     public Command shoot() {
         return sequential(
-                Command.build().setStart(() -> isShooting = true),
+                Command.build().setStart(() -> isShooting = true).setDone(() -> true),
                 intakeOn(),
                 transferOn(),
                 feederOn()
@@ -131,7 +145,7 @@ public class Subsystems { // fill out all subsystems
                 feederOff(),
                 intakeOff(),
                 transferOff(),
-                Command.build().setStart(() -> isShooting = false)
+                Command.build().setStart(() -> isShooting = false).setDone(() -> true)
         );
     }
 

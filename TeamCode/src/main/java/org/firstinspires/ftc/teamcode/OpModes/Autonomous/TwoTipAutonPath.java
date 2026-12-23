@@ -4,6 +4,8 @@ import org.firstinspires.ftc.teamcode.RobotCoreClasses.OpModeStorage;
 import org.firstinspires.ftc.teamcode.RobotCoreClasses.RobotHardwareMap;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
@@ -19,6 +21,8 @@ import static com.pedropathing.ivy.commands.Commands.*;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
 import org.firstinspires.ftc.teamcode.RobotCoreClasses.Subsystems;
 
 @Autonomous(name = "TwoTipAutoPath", group = "Autonomous")
@@ -40,13 +44,9 @@ public class TwoTipAutonPath extends LinearOpMode {
     private final Pose flowerCollect2 = poseFactory.of(46.75, 130.90, 270);
     private final Pose park = poseFactory.of(7.75, 118.75, 270);
 
-    public void resetSubsystems() { // resets all hardware to a "zero" position (no expansion)
-        if (subsystems.resetMaster()) {
-            telemetry.addData("Reset?", "Yes");
-        } else {
-            telemetry.addData("Reset?", "No");
-        }
-    }
+    private final ElapsedTime matchTimer = new ElapsedTime();
+
+    public MultipleTelemetry tele = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
     public void resetOdometry() { // recalibrates odometry pods, pinpoint, and Limelight
 
@@ -55,16 +55,19 @@ public class TwoTipAutonPath extends LinearOpMode {
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
+                Command.build().setStart(() -> telemetry.addData("Auton Step", "0: Resetting")).setDone(() -> true),
                 subsystems.resetAll(),
                 subsystems.spinUp(),
 
                 // === SHOOT 1 ===
+                Command.build().setStart(() -> telemetry.addData("Auton Step", "1: Shooting First")).setDone(() -> true),
                 follow(follower, moveToShoot1()),
                 subsystems.shoot(),
                 waitMs(2000),
                 subsystems.stopShoot(),
 
                 // === FLOWER 1 INTAKE ===
+                Command.build().setStart(() -> telemetry.addData("Auton Step", "2: Intaking First Flower")).setDone(() -> true),
                 follow(follower, moveToFlowerReady()),
                 subsystems.pathwayOn(),
                 parallel(
@@ -79,6 +82,7 @@ public class TwoTipAutonPath extends LinearOpMode {
                 subsystems.pathwayOff(),
 
                 // === SHOOT 2 (FLOWER 1 BALLS) ===
+                Command.build().setStart(() -> telemetry.addData("Auton Step", "3: Second Shooting")).setDone(() -> true),
                 parallel(
                         follow(follower, moveToShoot2()),
                         subsystems.flowerUp()
@@ -88,6 +92,7 @@ public class TwoTipAutonPath extends LinearOpMode {
                 subsystems.stopShoot(),
 
                 // === FLOWER 2 INTAKE ===
+                Command.build().setStart(() -> telemetry.addData("Auton Step", "4: Intaking Second Flower")).setDone(() -> true),
                 follow(follower, moveToFlowerReady2()),
                 subsystems.pathwayOn(),
                 parallel(
@@ -103,6 +108,7 @@ public class TwoTipAutonPath extends LinearOpMode {
 
 
                 // === SHOOT 3 & PARK ===
+                Command.build().setStart(() -> telemetry.addData("Auton Step", "5: Third Shooting")).setDone(() -> true),
                 parallel(
                         follow(follower, flowerToShoot2()),
                         subsystems.flowerUp()
@@ -111,6 +117,7 @@ public class TwoTipAutonPath extends LinearOpMode {
                 waitMs(2000),
                 subsystems.stopShoot(),
                 subsystems.stopSpin(),
+                Command.build().setStart(() -> telemetry.addData("Auton Step", "6: Parking")).setDone(() -> true),
                 follow(follower, park())
         );
     }
@@ -122,14 +129,13 @@ public class TwoTipAutonPath extends LinearOpMode {
         robot.initialize(hardwareMap);
 
         subsystems = new Subsystems(robot); // stores hardware into class with commands
-        resetSubsystems(); // resets all subsystems to zero before auton
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
         follower.setPose(start); // try and use limelight for proper positioning
         follower.update();
 
         waitForStart();
-
+        matchTimer.reset();
         resetOdometry(); // currently empty
         schedule(autoRoutine()); // primary run command
 
@@ -138,17 +144,23 @@ public class TwoTipAutonPath extends LinearOpMode {
             subsystems.updateNumBalls();
             Scheduler.execute();
 
-            telemetry.addData("x", follower.pose().x());
-            telemetry.addData("y", follower.pose().y());
-            telemetry.addData("heading", follower.pose().heading());
+            tele.addData("Pose X (in)", "%.2f", follower.pose().x());
+            tele.addData("Pose Y (in)", "%.2f", follower.pose().y());
+            tele.addData("Heading (deg)", "%.1f°", Math.toDegrees(follower.pose().heading()));
 
             if (follower.currentPath() != null) {
-                telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
-                telemetry.addData("Path number", follower.pathIndex());
-                telemetry.addData("Follower Mode", follower.mode());
+                tele.addData("Dist to Target (in)", "%.2f", follower.distanceToEndpoint());
+                tele.addData("Path number", follower.pathIndex());
+                tele.addData("Follower Mode", follower.mode());
+                tele.addData("Is Busy?", follower.isBusy());
             }
 
-            telemetry.update();
+            tele.addData("Shooter Target Velocity", RobotHardwareMap.BASE_VELOCITY);
+            tele.addData("Shooter Actual Velocity", robot.shooter.getVelocity());
+            tele.addData("Is Shooting?", subsystems.isShooting);
+            tele.addData("Match Time Remaining", "%.1fs", Math.max(0, 30.0 - matchTimer.seconds()));
+
+            tele.update();
         }
 
         // save current position in OpModeStorage file to be used in TeleOp
