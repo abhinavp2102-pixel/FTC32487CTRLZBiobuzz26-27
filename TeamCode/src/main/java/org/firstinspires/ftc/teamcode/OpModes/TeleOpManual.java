@@ -25,21 +25,28 @@ package org.firstinspires.ftc.teamcode.OpModes;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.teamcode.Tests.RGBLightTest;
 
 /*
  * This file includes a teleop (driver-controlled) file for the goBILDA® Robot in 3 Days for the
  * 2025-2026 FIRST® Tech Challenge season DECODE™!
  */
-
+@Config
 @TeleOp(name = "ManualTeleOp")
 //@Disabled
 public class TeleOpManual extends OpMode {
@@ -73,7 +80,18 @@ public class TeleOpManual extends OpMode {
 
     private final boolean previousDpadUp = false;
     private final boolean previousDpadDown = false;
-    private double targetVelocity;
+
+    public static double P = 25;
+    public static double I = 0.13;
+    public static double D = 0;
+    public static double F = 13;
+
+    public static double targetVelocity = 1550;
+
+    private double lastP = 0;
+    private double lastI = 0;
+    private double lastD = 0;
+    private double lastF = 0;
     public DcMotorEx transfer = null;
     public DcMotorEx feeder = null;
 
@@ -87,7 +105,22 @@ public class TeleOpManual extends OpMode {
 
     public IMU imu = null;
 
-    public double feederPower = 0.8;
+    private Servo rgbLight;
+
+    private ElapsedTime feederTimer = new ElapsedTime(ElapsedTime.Resolution.SECONDS);
+
+    public enum STATES {
+        ERROR,
+        READY,
+        LESS_BALLS,
+        NOT_AIMED,
+    }
+
+    private RGBLightTest.STATES states;
+
+    public double feederPower = 1;
+
+    public MultipleTelemetry tele = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
     /*
      * Code to run ONCE when the driver hits INIT
@@ -140,14 +173,22 @@ public class TeleOpManual extends OpMode {
         shooter.setPower(0);
         transfer.setPower(0);
         currentFlowerRampPos = 0.47;
-        targetVelocity = 1555;
+
+        shooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+        shooter.setVelocityPIDFCoefficients(P, I, D, F);
+        lastP = P;
+        lastI = I;
+        lastD = D;
+        lastF = F;
+        shooter.setVelocity(1555);
         flowerRampServo.setPosition(currentFlowerRampPos);
 
         currentHoodServoPos = 0.08;
         hoodServo.setPosition(currentHoodServoPos); // *test*
 
         // Set motor run modes (optional) - add other motors later
-        shooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+
+
 
         IMU.Parameters parameters = new IMU.Parameters(new RevHubOrientationOnRobot(
                 RevHubOrientationOnRobot.LogoFacingDirection.UP,
@@ -181,14 +222,14 @@ public class TeleOpManual extends OpMode {
     @Override
     public void loop() {
 
-        mecanumDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x, imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS));
+        mecanumDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
 
-        if (gamepad1.a) {
+        if (gamepad1.b) {
             intake.setPower(1);
             transfer.setPower(1);
         }
 
-        if (gamepad1.b) {
+        if (gamepad1.a) {
             intake.setPower(0);
             transfer.setPower(0);
         }
@@ -203,12 +244,25 @@ public class TeleOpManual extends OpMode {
         }
 
         if (gamepad1.x) {
-            feeder.setPower(1);
-        }
-        if (gamepad1.y) {
-            feeder.setPower(0);
+            boolean timerPassed;
+            feederTimer.reset();
+            timerPassed = false;
+            feeder.setPower(feederPower);
+            while (!timerPassed) {
+                if (feederTimer.milliseconds() >= 750) {
+                    timerPassed = true;
+                    feeder.setPower(0);
+                }
+            }
         }
 
+        if (P != lastP || I != lastI || D != lastD || F != lastF) {
+            shooter.setVelocityPIDFCoefficients(P, I, D, F);
+            lastP = P;
+            lastI = I;
+            lastD = D;
+            lastF = F;
+        }
         shooter.setVelocity(targetVelocity);
 
         if (gamepad1.dpad_right) {
@@ -243,7 +297,7 @@ public class TeleOpManual extends OpMode {
         }
 
         if (gamepad2.a) {
-            feederPower += 0.05;
+            feederPower -= 0.05;
             feeder.setPower(feederPower);
         }
 
@@ -251,9 +305,11 @@ public class TeleOpManual extends OpMode {
             imu.resetYaw();
         }
 
-        telemetry.addData("Shooter Velocity: ", targetVelocity);
-        telemetry.addData("Feeder Speed: ", feederPower);
-        telemetry.update();
+        tele.addData("Shooter Velocity: ", targetVelocity);
+        tele.addData("Actual Velocity:", shooter.getVelocity());
+        tele.addData("PIDF F Value: ", F);
+        tele.addData("Feeder Speed: ", feederPower);
+        tele.update();
     }
 
     /*
@@ -263,19 +319,16 @@ public class TeleOpManual extends OpMode {
     public void stop() {
     }
 
-    void mecanumDrive(double forward, double strafe, double rotate, double heading) {
-        // 1. Field-centric vector rotation
-        double rotX = strafe * Math.cos(-heading) - forward * Math.sin(-heading);
-        double rotY = strafe * Math.sin(-heading) + forward * Math.cos(-heading);
+    void mecanumDrive(double forward, double strafe, double rotate) {
 
         // 2. Normalize wheel powers
-        double denominator = Math.max(Math.abs(rotY) + Math.abs(rotX) + Math.abs(rotate), 1.0);
+        double denominator = Math.max(Math.abs(forward) + Math.abs(strafe) + Math.abs(rotate), 1);
 
         // 3. Wheel power equations (works with your current init() directions)
-        double leftFrontPower  = (rotY + rotX + rotate) / denominator;
-        double rightFrontPower = (rotY - rotX - rotate) / denominator;
-        double leftBackPower   = (rotY - rotX + rotate) / denominator;
-        double rightBackPower  = (rotY + rotX - rotate) / denominator;
+        double leftFrontPower  = (forward + strafe + rotate) / denominator;
+        double rightFrontPower = (forward - strafe - rotate) / denominator;
+        double leftBackPower   = (forward - strafe + rotate) / denominator;
+        double rightBackPower  = (forward + strafe - rotate) / denominator;
 
         leftFrontDrive.setPower(leftFrontPower);
         rightFrontDrive.setPower(rightFrontPower);

@@ -26,7 +26,7 @@ public class RobotHardwareMap {
 
     public Servo flowerRampServo = null;
     public static double DOWN_POS = 0;
-    public static double UP_POS = 0.42;
+    public static double UP_POS = 0.47;
     public RevColorSensorV3 intakeSensor;
     public static double OPEN_TRANSFER_DISTANCE = 71.12;
 

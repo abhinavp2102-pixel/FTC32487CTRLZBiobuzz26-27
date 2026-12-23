@@ -8,16 +8,20 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.ManualDrive;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.RobotCoreClasses.OpModeStorage;
 import org.firstinspires.ftc.teamcode.RobotCoreClasses.RobotHardwareMap;
 import org.firstinspires.ftc.teamcode.RobotCoreClasses.Subsystems;
+import org.firstinspires.ftc.teamcode.Tests.RGBLightTest;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @TeleOp(name = "TeleOp Main", group = "TeleOp")
 public class TeleOpMain extends OpMode {
 
     private Follower follower;
+
+    private Servo rgbLight;
 
     private RobotHardwareMap robot; // contains all motors and servos
     Subsystems subsystems; // uses hardware map to form each subsystem
@@ -31,11 +35,6 @@ public class TeleOpMain extends OpMode {
         }
     }
 
-    private double convertRPM(double value) {
-        double newvalue = (value/60.0)*28; // take target RPM, divide by 60 for secs, then multiply by 28 for ticks
-        return newvalue;
-    }
-
     @Override
     public void init() {
 
@@ -46,17 +45,17 @@ public class TeleOpMain extends OpMode {
 
         resetSubsystems();
 
-        if(OpModeStorage.autonomousEndPose != null) {
-            follower.setPose(OpModeStorage.autonomousEndPose); // sets position to end of auton
-        } else {
-            follower.setPose(new Pose(54.775, 8.05, 90));
-        }
+        rgbLight = hardwareMap.get(Servo.class, "rgb_light");
+
+        rgbLight.setPosition(0.388);
+
         Scheduler.reset();
         follower.update();
     }
 
     @Override
     public void start() {
+        follower.setPose(new Pose(0,0,Math.toRadians(0)));
         robot.shooter.setVelocity(robot.BASE_VELOCITY);
     }
 
@@ -73,19 +72,28 @@ public class TeleOpMain extends OpMode {
         follower.manual(powers);
 
         if (gamepad1.aWasPressed()) {
-            if (robot.intake.getPower() == 0) Scheduler.schedule(subsystems.intakeOn());
-            else Scheduler.schedule(subsystems.intakeOff());
+            if (robot.intake.getPower() == 0) Scheduler.schedule(subsystems.pathwayOn());
+            else Scheduler.schedule(subsystems.pathwayOff());
 
         }
 
+
+
         if (gamepad1.xWasPressed()) {
-            if (robot.transfer.getPower() == 0) Scheduler.schedule(subsystems.transferOn());
-            else Scheduler.schedule(subsystems.transferOff());
+            if (robot.feeder.getPower() == 0) Scheduler.schedule(subsystems.feederOn());
+            else Scheduler.schedule(subsystems.feederOff());
         }
 
         if (gamepad1.rightBumperWasPressed()) {
              Scheduler.schedule(subsystems.shoot());
         }
+
+        if (gamepad1.dpad_right) {
+            Scheduler.schedule(subsystems.flowerDown());
+        } else if (gamepad1.dpad_left) {
+            Scheduler.schedule(subsystems.flowerUp());
+        }
+
 
         if (gamepad1.leftBumperWasPressed()) {
             Scheduler.schedule(subsystems.stopShoot());
