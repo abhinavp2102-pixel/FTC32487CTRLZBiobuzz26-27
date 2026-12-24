@@ -31,11 +31,11 @@ public class OneTipAutonPath extends LinearOpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     // *IMPORTANT* pedro docs says this is incorrect, visualizer values are below
-    private final Pose start = poseFactory.of(53, 8.6, 90);
-    private final Pose path1 = poseFactory.of(58, 22.5, 90);
-    private final Pose point2Start = poseFactory.of(58, 22.5, 90);
-    private final Pose point2 = poseFactory.of(7.75, 97.75, 90);
-    private final Pose point2Control1 = poseFactory.of(7.75, 22.75, 0);
+    private final Pose start = poseFactory.of(53, 8.6, 270);
+    private final Pose path1 = poseFactory.of(58, 10.6, 270);
+    private final Pose point2Start = poseFactory.of(58, 22.5, 270);
+    private final Pose park = poseFactory.of(7.75, 97.75, 270);
+    private final Pose parkControl1 = poseFactory.of(7.75, 22.75, 0);
     Subsystems subsystems; // uses hardware map to form each subsystem
 
     public void resetSubsystems() { // resets all hardware to a "zero" position (no expansion)
@@ -56,8 +56,9 @@ public class OneTipAutonPath extends LinearOpMode {
                 subsystems.resetAll(),
                 subsystems.spinUp(),
                 follow(follower, shoot()),
+                waitMs(3500),
                 subsystems.shoot(),
-                waitMs(2000),
+                waitMs(1800),
                 subsystems.stopShoot(),
                 subsystems.stopSpin(),
                 follow(follower, park())
@@ -112,6 +113,6 @@ public class OneTipAutonPath extends LinearOpMode {
     }
 
     public Path park() {
-        return Paths.curve(point2Start, point2Control1, point2).linear(point2Start, point2);
+        return Paths.curve(point2Start, parkControl1, park).linear(point2Start, park);
     }
 }

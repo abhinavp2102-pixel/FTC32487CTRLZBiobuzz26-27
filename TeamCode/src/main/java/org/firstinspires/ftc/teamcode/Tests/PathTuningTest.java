@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Tests;
 
 import com.pedropathing.api.Paths;
+import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
@@ -21,15 +22,16 @@ public class PathTuningTest extends OpMode {
     private boolean lastY = false;
 
     // Poses matching TwoTipAutonPath
-    private final Pose start = new Pose(53, 8.6, Math.toRadians(90));
-    private final Pose shoot1 = new Pose(58, 22.5, Math.toRadians(90));
-    private final Pose flowerFront1 = new Pose(16.75, 46.75, Math.toRadians(0));
-    private final Pose flowerCollect1 = new Pose(10.6, 46.75, Math.toRadians(0));
-    private final Pose shoot2 = new Pose(58, 119, Math.toRadians(270));
-    private final Pose shoot2Control = new Pose(16.75, 118.75, Math.toRadians(0));
-    private final Pose flowerFront2 = new Pose(46.75, 124.75, Math.toRadians(270));
-    private final Pose flowerCollect2 = new Pose(46.75, 130.90, Math.toRadians(270));
-    private final Pose park = new Pose(7.75, 118.75, Math.toRadians(270));
+    private final PoseFactory poseFactory = PoseFactory.degrees();
+    private final Pose start = poseFactory.of(53, 8.6, 270);
+    private final Pose shoot1 = poseFactory.of(58, 10.6, 270);
+    private final Pose flowerFront1 = poseFactory.of(16.75, 46.75, 180);
+    private final Pose flowerCollect1 = poseFactory.of(14.75, 46.75, 180);
+    private final Pose shoot2 = poseFactory.of(58, 119, 90);
+    private final Pose shoot2Control = poseFactory.of(16.75, 130.75, 0);
+    private final Pose flowerFront2 = poseFactory.of(46.75, 124.75, 0);
+    private final Pose flowerCollect2 = poseFactory.of(46.75, 122.75, 0);
+    private final Pose park = poseFactory.of(7.75, 118.75, 0);
 
     private String stepDescription = "None (Press A to Start)";
 

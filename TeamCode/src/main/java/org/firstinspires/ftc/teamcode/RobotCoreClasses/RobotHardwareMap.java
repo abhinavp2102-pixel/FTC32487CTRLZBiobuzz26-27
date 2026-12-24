@@ -6,6 +6,7 @@ import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.hardware.rev.RevColorSensorV3;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 @Config
@@ -19,6 +20,10 @@ public class RobotHardwareMap {
 
     public DcMotorEx intake = null;
     public DcMotorEx shooter = null;
+    public static double P = 25;
+    public static double I = 0.13;
+    public static double D = 0;
+    public static double F = 13;
     public static double BASE_VELOCITY = 1525;
     public DcMotorEx transfer = null;
     public DcMotorEx feeder = null;
@@ -68,9 +73,10 @@ public class RobotHardwareMap {
         leftBackDrive.setDirection(DcMotor.Direction.REVERSE);
         rightFrontDrive.setDirection(DcMotor.Direction.FORWARD);
         rightBackDrive.setDirection(DcMotor.Direction.FORWARD);
+        shooter.setDirection(DcMotor.Direction.REVERSE);
         intake.setDirection(DcMotorEx.Direction.REVERSE);
         transfer.setDirection(DcMotorEx.Direction.REVERSE);
-        feeder.setDirection(DcMotorEx.Direction.REVERSE);
+        feeder.setDirection(DcMotorEx.Direction.FORWARD);
 
         leftFrontDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftBackDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -89,12 +95,14 @@ public class RobotHardwareMap {
         transfer.setPower(0);
         feeder.setPower(0);
 
+        shooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+        shooter.setVelocityPIDFCoefficients(P, I, D, F);
         // Set servos to ready position
-        hoodServo.setPosition(0.08); // *test*
+        hoodServo.setPosition(0.06); // *test*
         flowerRampServo.setPosition(UP_POS); // *test*
 
         // Set motor run modes (optional) - add other motors later
-        shooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+
 
         limelight.pipelineSwitch(0);
         limelight.start();

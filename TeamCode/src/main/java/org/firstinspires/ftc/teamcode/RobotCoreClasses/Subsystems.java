@@ -83,7 +83,7 @@ public class Subsystems { // fill out all subsystems
     // *FEEDER*
     public Command feederOn() {
         return Command.build()
-                .setStart(() -> robot.feeder.setPower(1))
+                .setStart(() -> robot.feeder.setPower(0.7))
                 .setDone(() -> true);
     }
     public Command feederOff() {
@@ -110,11 +110,18 @@ public class Subsystems { // fill out all subsystems
                 .setDone(() -> true);
     }
 
+    // *HOOD SERVO*
+    public Command hoodUp() {
+        return Command.build()
+                .setStart(() -> robot.hoodServo.setPosition(0.035))
+                .setDone(() -> true);
+    }
 
 
     // *COMPOUND COMMANDS*
     public boolean isShooting = false;
 
+    public Command spinUp() { return shooterOn(RobotHardwareMap.BASE_VELOCITY); }
     public Command resetAll() {
         return sequential(
           intakeOff(),
@@ -123,10 +130,6 @@ public class Subsystems { // fill out all subsystems
           shooterOff(),
           flowerUp()
         );
-    }
-
-    public Command spinUp() {
-        return shooterOn(RobotHardwareMap.BASE_VELOCITY);
     }
     public Command stopSpin() {
         return shooterOff();

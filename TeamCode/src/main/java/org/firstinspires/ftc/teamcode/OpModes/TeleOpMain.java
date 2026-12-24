@@ -84,20 +84,26 @@ public class TeleOpMain extends OpMode {
             else Scheduler.schedule(subsystems.feederOff());
         }
 
-        if (gamepad1.rightBumperWasPressed()) {
-             Scheduler.schedule(subsystems.shoot());
-        }
-
         if (gamepad1.dpad_right) {
-            Scheduler.schedule(subsystems.flowerDown());
-        } else if (gamepad1.dpad_left) {
-            Scheduler.schedule(subsystems.flowerUp());
+            if (robot.flowerRampServo.getPosition() < 0.25) {
+                Scheduler.schedule(subsystems.flowerUp());
+            } else {
+                Scheduler.schedule(subsystems.flowerUp());
+            }
         }
 
-
-        if (gamepad1.leftBumperWasPressed()) {
-            Scheduler.schedule(subsystems.stopShoot());
+        if (gamepad1.options || gamepad1.back) {
+            follower.setPose(new Pose(follower.pose().x(), follower.pose().y(), 0));
         }
+
+        if (gamepad1.dpad_up) {
+            subsystems.hoodPos = Math.min(1.0, subsystems.hoodPos + 0.01);
+            robot.hoodServo.setPosition(subsystems.hoodPos);
+        } else if (gamepad1.dpad_down) {
+            subsystems.hoodPos = Math.max(0.0, subsystems.hoodPos - 0.01);
+            robot.hoodServo.setPosition(subsystems.hoodPos);
+        }
+
 
         subsystems.updateNumBalls();
 
@@ -105,7 +111,7 @@ public class TeleOpMain extends OpMode {
         telemetry.addData("Intake: ", robot.intake.getPower());
         telemetry.addData("Transfer: ", robot.transfer.getPower());
         telemetry.addData("Shooter Velocity: ", robot.shooter.getVelocity());
-
+        telemetry.addData("Heading Deg", Math.toDegrees(follower.pose().heading()));
         Scheduler.execute();
         follower.update();
     }
