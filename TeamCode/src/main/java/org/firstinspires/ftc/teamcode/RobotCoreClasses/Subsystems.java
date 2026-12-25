@@ -117,6 +117,31 @@ public class Subsystems { // fill out all subsystems
                 .setDone(() -> true);
     }
 
+    public Command rgbLight(int color) {
+        double targetColor;
+        switch (color) {
+            case 0:
+                targetColor = 0.29;
+                break; // red
+            case 1:
+                targetColor = 0.475;
+                break; // green
+            case 2:
+                targetColor = 0.388;
+                break; // yellow
+            case 3:
+                targetColor = 0.65;
+                break; // blue
+            default:
+                targetColor = 0.65;
+                break; // default blue
+
+        }
+        return Command.build()
+                .setStart(() -> robot.rgbLight.setPosition(targetColor))
+                .setDone(() -> true);
+    }
+
 
     // *COMPOUND COMMANDS*
     public boolean isShooting = false;

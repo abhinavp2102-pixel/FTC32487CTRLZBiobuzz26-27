@@ -68,6 +68,7 @@ public class TwoTipAutonPath extends LinearOpMode {
     public Command autoRoutine() {
         return sequential(
                 Command.build().setStart(() -> telemetry.addData("Auton Step", "0: Resetting")).setDone(() -> true),
+                subsystems.rgbLight(3),
                 subsystems.resetAll(),
                 subsystems.spinUp(),
                 waitMs(3500),
@@ -75,12 +76,14 @@ public class TwoTipAutonPath extends LinearOpMode {
                 // === SHOOT 1 ===
                 Command.build().setStart(() -> telemetry.addData("Auton Step", "1: Shooting First")).setDone(() -> true),
                 follow(follower, moveToShoot1()),
+                subsystems.rgbLight(1),
                 subsystems.shoot(),
                 waitMs(2000),
                 subsystems.stopShoot(),
 
                 // === FLOWER 1 INTAKE & SHAKE ===
                 Command.build().setStart(() -> telemetry.addData("Auton Step", "2: Intaking First Flower")).setDone(() -> true),
+                subsystems.rgbLight(3),
                 parallel(
                         follow(follower, moveToFlowerReady()),
                         subsystems.flowerDown()
@@ -104,12 +107,14 @@ public class TwoTipAutonPath extends LinearOpMode {
                         subsystems.hoodUp(),
                         follow(follower, moveToShoot2())
                 ),
+                subsystems.rgbLight(1),
                 subsystems.shoot(),
                 waitMs(2000),
                 subsystems.stopShoot(),
 
                 // === FLOWER 2 INTAKE & SHAKE ===
                 Command.build().setStart(() -> telemetry.addData("Auton Step", "4: Intaking Second Flower")).setDone(() -> true),
+                subsystems.rgbLight(3),
                 follow(follower, moveToFlowerReady2()),
                 subsystems.flowerDown(),
                 subsystems.pathwayOn(),
@@ -130,6 +135,7 @@ public class TwoTipAutonPath extends LinearOpMode {
                         follow(follower, flowerToShoot2()),
                         subsystems.flowerUp()
                 ),
+                subsystems.rgbLight(1),
                 subsystems.shoot(),
                 waitMs(2000),
                 subsystems.stopShoot(),

@@ -40,6 +40,8 @@ public class RobotHardwareMap {
 
     public Limelight3A limelight = null;
 
+    public Servo rgbLight = null;
+
     // Local copy of the hardware map
     private HardwareMap hwMap = null;
 
@@ -67,6 +69,7 @@ public class RobotHardwareMap {
         limelight = hwMap.get(Limelight3A.class, "limelight");
         intakeSensor = hwMap.get(RevColorSensorV3.class, "intake_sensor");
         shooterSensor = hwMap.get(RevColorSensorV3.class, "shooter_sensor");
+        rgbLight = hwMap.get(Servo.class, "rgb_light");
 
         // Set motor directions
         leftFrontDrive.setDirection(DcMotor.Direction.REVERSE);
@@ -95,11 +98,18 @@ public class RobotHardwareMap {
         transfer.setPower(0);
         feeder.setPower(0);
 
+        // Query current battery voltage from the Control Hub
+        double batteryVoltage = hwMap.voltageSensor.iterator().next().getVoltage();
+
+        // If battery is below 13.0V, scale F up slightly so the shooter keeps full RPM (1525)
+        double adjustedF = F * (13.5 / Math.max(10.0, batteryVoltage));
+
         shooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
-        shooter.setVelocityPIDFCoefficients(P, I, D, F);
+        shooter.setVelocityPIDFCoefficients(P, I, D, adjustedF);
         // Set servos to ready position
         hoodServo.setPosition(0.06); // *test*
         flowerRampServo.setPosition(UP_POS); // *test*
+        rgbLight.setPosition(0.475);
 
         // Set motor run modes (optional) - add other motors later
 

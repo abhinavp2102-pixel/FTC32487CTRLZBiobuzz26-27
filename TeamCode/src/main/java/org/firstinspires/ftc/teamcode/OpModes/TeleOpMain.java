@@ -55,21 +55,23 @@ public class TeleOpMain extends OpMode {
 
     @Override
     public void start() {
-        follower.setPose(new Pose(0,0,Math.toRadians(0)));
-        robot.shooter.setVelocity(robot.BASE_VELOCITY);
+        robot.shooter.setVelocity(RobotHardwareMap.BASE_VELOCITY);
+        if (OpModeStorage.autonomousEndPose != null) {
+            follower.setPose(OpModeStorage.autonomousEndPose);
+        } else {
+            follower.setPose(new Pose(7.75, 97.75, 90));
+        }
+        follower.update();
     }
 
     @Override
     public void loop() {
 
-        DrivePowers powers = ManualDrive.fieldCentric(
+        follower.manual(
                 -gamepad1.left_stick_y,
                 gamepad1.left_stick_x,
-                gamepad1.right_stick_x,
-                follower.pose().heading()
+                gamepad1.right_stick_x
         );
-
-        follower.manual(powers);
 
         if (gamepad1.aWasPressed()) {
             if (robot.intake.getPower() == 0) Scheduler.schedule(subsystems.pathwayOn());
@@ -88,7 +90,7 @@ public class TeleOpMain extends OpMode {
             if (robot.flowerRampServo.getPosition() < 0.25) {
                 Scheduler.schedule(subsystems.flowerUp());
             } else {
-                Scheduler.schedule(subsystems.flowerUp());
+                Scheduler.schedule(subsystems.flowerDown());
             }
         }
 
@@ -112,7 +114,7 @@ public class TeleOpMain extends OpMode {
         telemetry.addData("Transfer: ", robot.transfer.getPower());
         telemetry.addData("Shooter Velocity: ", robot.shooter.getVelocity());
         telemetry.addData("Heading Deg", Math.toDegrees(follower.pose().heading()));
-        Scheduler.execute();
         follower.update();
+        Scheduler.execute();
     }
 }
