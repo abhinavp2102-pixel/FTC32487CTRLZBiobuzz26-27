@@ -6,14 +6,11 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import com.pedropathing.drivetrain.DrivePowers;
-import com.pedropathing.follower.ManualDrive;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.RobotCoreClasses.OpModeStorage;
 import org.firstinspires.ftc.teamcode.RobotCoreClasses.RobotHardwareMap;
 import org.firstinspires.ftc.teamcode.RobotCoreClasses.Subsystems;
-import org.firstinspires.ftc.teamcode.Tests.RGBLightTest;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @TeleOp(name = "TeleOp Main", group = "TeleOp")
@@ -74,7 +71,7 @@ public class TeleOpMain extends OpMode {
         );
 
         if (gamepad1.aWasPressed()) {
-            if (robot.intake.getPower() == 0) Scheduler.schedule(subsystems.pathwayOn());
+            if (robot.pathway.getPower() == 0) Scheduler.schedule(subsystems.pathwayOn());
             else Scheduler.schedule(subsystems.pathwayOff());
 
         }
@@ -110,8 +107,7 @@ public class TeleOpMain extends OpMode {
         subsystems.updateNumBalls();
 
         telemetry.addData("Num Balls", subsystems.getNumBalls());
-        telemetry.addData("Intake: ", robot.intake.getPower());
-        telemetry.addData("Transfer: ", robot.transfer.getPower());
+        telemetry.addData("Pathway: ", robot.pathway.getPower());
         telemetry.addData("Shooter Velocity: ", robot.shooter.getVelocity());
         telemetry.addData("Heading Deg", Math.toDegrees(follower.pose().heading()));
         follower.update();

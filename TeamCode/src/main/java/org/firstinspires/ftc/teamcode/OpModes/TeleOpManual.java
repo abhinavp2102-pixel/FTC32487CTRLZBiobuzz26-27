@@ -75,7 +75,7 @@ public class TeleOpManual extends OpMode {
     double leftBackPower;
     double rightBackPower;
 
-    public DcMotorEx intake = null;
+    public DcMotorEx pathway = null;
     public DcMotorEx shooter = null;
 
     private final boolean previousDpadUp = false;
@@ -92,7 +92,6 @@ public class TeleOpManual extends OpMode {
     private double lastI = 0;
     private double lastD = 0;
     private double lastF = 0;
-    public DcMotorEx transfer = null;
     public DcMotorEx feeder = null;
 
 
@@ -133,9 +132,8 @@ public class TeleOpManual extends OpMode {
         leftBackDrive = hardwareMap.get(DcMotor.class, "left_back_drive");
         rightBackDrive = hardwareMap.get(DcMotor.class, "right_back_drive");
 
-        intake = hardwareMap.get(DcMotorEx.class, "intake");
+        pathway = hardwareMap.get(DcMotorEx.class, "pathway");
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
-        transfer = hardwareMap.get(DcMotorEx.class, "transfer");
         feeder = hardwareMap.get(DcMotorEx.class, "feeder");
 
         flowerRampServo = hardwareMap.get(Servo.class, "flower_ramp_servo");
@@ -156,8 +154,7 @@ public class TeleOpManual extends OpMode {
         rightBackDrive.setDirection(DcMotor.Direction.FORWARD);
         shooter.setDirection(DcMotorEx.Direction.REVERSE);
         feeder.setDirection(DcMotorEx.Direction.FORWARD);
-        intake.setDirection(DcMotorEx.Direction.REVERSE);
-        transfer.setDirection(DcMotorEx.Direction.REVERSE);
+        pathway.setDirection(DcMotorEx.Direction.REVERSE);
 
         /*
          * Setting zeroPowerBehavior to BRAKE enables a "brake mode". This causes the motor to
@@ -169,9 +166,9 @@ public class TeleOpManual extends OpMode {
         leftBackDrive.setZeroPowerBehavior(BRAKE);
         rightBackDrive.setZeroPowerBehavior(BRAKE);
 
-        intake.setPower(0);
+        pathway.setPower(0);
         shooter.setPower(0);
-        transfer.setPower(0);
+        feeder.setPower(0);
         currentFlowerRampPos = 0.47;
 
         shooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
@@ -225,13 +222,11 @@ public class TeleOpManual extends OpMode {
         mecanumDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
 
         if (gamepad1.b) {
-            intake.setPower(1);
-            transfer.setPower(1);
+            pathway.setPower(1);
         }
 
         if (gamepad1.a) {
-            intake.setPower(0);
-            transfer.setPower(0);
+            pathway.setPower(0);
         }
 
         if (gamepad1.left_bumper) {
@@ -239,8 +234,7 @@ public class TeleOpManual extends OpMode {
         }
 
         if (gamepad1.right_bumper) {
-            intake.setPower(-1);
-            transfer.setPower(-1);
+            pathway.setPower(-1);
         }
 
         if (gamepad1.x) {

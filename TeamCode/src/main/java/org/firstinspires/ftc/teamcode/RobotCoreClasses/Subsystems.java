@@ -27,26 +27,25 @@ public class Subsystems { // fill out all subsystems
     }
 
     public boolean resetMaster () {
-        robot.intake.setPower(0);
+        robot.pathway.setPower(0);
         robot.shooter.setPower(0);
-        robot.transfer.setPower(0);
         return true;
     }
 
     // *INTAKE*
     public Command intakeOn() {
         return Command.build()
-                .setStart(() -> robot.intake.setPower(1))
+                .setStart(() -> robot.pathway.setPower(1))
                 .setDone(() -> true);
     }
     public Command intakeReverse() {
         return Command.build()
-                .setStart(() -> robot.intake.setPower(-0.5))
+                .setStart(() -> robot.pathway.setPower(-0.5))
                 .setDone(() -> true);
     }
     public Command intakeOff() {
         return Command.build()
-                .setStart(() -> robot.intake.setPower(0))
+                .setStart(() -> robot.pathway.setPower(0))
                 .setDone(() -> true);
     }
 
@@ -63,20 +62,20 @@ public class Subsystems { // fill out all subsystems
                 .setDone(() -> true);
     }
 
-    // *TRANSFER*
+    // *TRANSFER / PATHWAY*
     public Command transferOn() {
         return Command.build()
-                .setStart(() -> robot.transfer.setPower(0.75))
+                .setStart(() -> robot.pathway.setPower(0.75))
                 .setDone(() -> true);
     }
     public Command transferOff() {
         return Command.build()
-                .setStart(() -> robot.transfer.setPower(0))
+                .setStart(() -> robot.pathway.setPower(0))
                 .setDone(() -> true);
     }
     public Command transferReverse() {
         return Command.build()
-                .setStart(() -> robot.transfer.setPower(-1))
+                .setStart(() -> robot.pathway.setPower(-1))
                 .setDone(() -> true);
     }
 

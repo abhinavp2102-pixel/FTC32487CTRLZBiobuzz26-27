@@ -6,7 +6,6 @@ import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.hardware.rev.RevColorSensorV3;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 @Config
@@ -18,14 +17,13 @@ public class RobotHardwareMap {
     public DcMotor rightFrontDrive = null;
     public DcMotor rightBackDrive = null;
 
-    public DcMotorEx intake = null;
+    public DcMotorEx pathway = null;
     public DcMotorEx shooter = null;
     public static double P = 25;
     public static double I = 0.13;
     public static double D = 0;
     public static double F = 13;
     public static double BASE_VELOCITY = 1525;
-    public DcMotorEx transfer = null;
     public DcMotorEx feeder = null;
     public Servo hoodServo = null;
 
@@ -58,9 +56,8 @@ public class RobotHardwareMap {
         rightFrontDrive = hwMap.get(DcMotor.class, "right_front_drive");
         rightBackDrive = hwMap.get(DcMotor.class, "right_back_drive");
 
-        intake = hwMap.get(DcMotorEx.class, "intake");
+        pathway = hwMap.get(DcMotorEx.class, "pathway");
         shooter = hwMap.get(DcMotorEx.class, "shooter");
-        transfer = hwMap.get(DcMotorEx.class, "transfer");
         feeder = hwMap.get(DcMotorEx.class, "feeder");
 
         hoodServo = hwMap.get(Servo.class, "hood_servo");
@@ -77,15 +74,14 @@ public class RobotHardwareMap {
         rightFrontDrive.setDirection(DcMotor.Direction.FORWARD);
         rightBackDrive.setDirection(DcMotor.Direction.FORWARD);
         shooter.setDirection(DcMotor.Direction.REVERSE);
-        intake.setDirection(DcMotorEx.Direction.REVERSE);
-        transfer.setDirection(DcMotorEx.Direction.REVERSE);
+        pathway.setDirection(DcMotorEx.Direction.REVERSE);
         feeder.setDirection(DcMotorEx.Direction.FORWARD);
 
         leftFrontDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftBackDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         rightFrontDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         rightBackDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        transfer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        pathway.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         feeder.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         // Set all motors to zero power
@@ -93,9 +89,8 @@ public class RobotHardwareMap {
         leftBackDrive.setPower(0);
         rightFrontDrive.setPower(0);
         rightBackDrive.setPower(0);
-        intake.setPower(0);
+        pathway.setPower(0);
         shooter.setPower(0);
-        transfer.setPower(0);
         feeder.setPower(0);
 
         // Query current battery voltage from the Control Hub
