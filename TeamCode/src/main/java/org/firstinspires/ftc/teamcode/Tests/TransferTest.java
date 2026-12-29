@@ -30,7 +30,7 @@ public class TransferTest extends OpMode {
     public void loop() {
         // --- BUTTON DEBOUNCING LOGIC ---
         // (gamepad1.dpad_up && !previousDpadUp) is true ONLY on the exact frame the button is pressed
-        // Save current states for the next loop compariso
+        // Save current states for the next loop comparison
 
         if (gamepad1.a) {
             power = 1;

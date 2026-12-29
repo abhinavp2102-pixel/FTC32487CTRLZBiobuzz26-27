@@ -60,6 +60,7 @@ public class TurretTest extends LinearOpMode {
     private DcMotorEx pathway;
     private DcMotorEx feeder;
     private Servo hoodServo;
+    private Servo rgbLight;
 
     // State & Debouncing Variables
     private double targetVelocity = MANUAL_SHOOTER_VEL;
@@ -76,6 +77,7 @@ public class TurretTest extends LinearOpMode {
         pathway = hardwareMap.get(DcMotorEx.class, "pathway");
         feeder = hardwareMap.get(DcMotorEx.class, "feeder");
         hoodServo = hardwareMap.get(Servo.class, "hood_servo");
+        rgbLight = hardwareMap.get(Servo.class, "rgb_light");
 
         // Configure Pathway & Feeder
         pathway.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -93,9 +95,11 @@ public class TurretTest extends LinearOpMode {
         shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         shooter.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        // Initialize Hood & Limelight
+        // Initialize Hood, RGB Light & Limelight
         servoPos = (HOOD_POS_POINTS.length > 0) ? HOOD_POS_POINTS[0] : MIN_HOOD_POS;
         hoodServo.setPosition(servoPos);
+        rgbLight.setPosition(0.388); // Yellow default
+
         limelight.pipelineSwitch(PIPELINE_INDEX);
         limelight.setPollRateHz(100);
 
@@ -215,11 +219,28 @@ public class TurretTest extends LinearOpMode {
             // Hold LEFT BUMPER to activate Feeder motor
             feeder.setPower(gamepad1.left_bumper ? 0.8 : 0.0);
 
-            // --- TELEMETRY ---
+            // --- TELEMETRY & RGB LIGHT CONTROL ---
             double actualShooterVel = shooter.getVelocity();
             boolean readyToFire = validTarget
                     && Math.abs(aimError) <= AIM_DEADBAND_DEG
                     && Math.abs(actualShooterVel - targetVelocity) <= 35.0;
+
+            // Set RGB Light Status Color:
+            // Green (0.475)      = Ready & Aimed
+            // Blue (0.65)        = Target Visible, Aiming/Speeding up
+            // Yellow (0.388)     = Can't see AprilTag
+            // Red-Orange (0.30)  = Manual / Error
+            if (gamepad1.right_bumper) {
+                if (readyToFire) {
+                    rgbLight.setPosition(0.475); // Green
+                } else if (validTarget) {
+                    rgbLight.setPosition(0.65);  // Blue
+                } else {
+                    rgbLight.setPosition(0.388); // Yellow
+                }
+            } else {
+                rgbLight.setPosition(0.30); // Red-Orange (Manual)
+            }
 
             telemetry.addData("Mode", gamepad1.right_bumper ? "AUTO-AIM (APRILTAG)" : "MANUAL");
             telemetry.addData("Valid Target", validTarget);
