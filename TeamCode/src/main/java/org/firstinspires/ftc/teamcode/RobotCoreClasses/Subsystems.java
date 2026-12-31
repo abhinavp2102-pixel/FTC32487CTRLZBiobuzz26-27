@@ -8,6 +8,7 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 
@@ -19,6 +20,9 @@ public class Subsystems { // fill out all subsystems
     public boolean isShooterReady = false;
     public boolean lastShooterDetected = false;
     public int ballCount = 0; // uses both Transfer and Shooter sensors.
+
+    private final ElapsedTime intakeHoldTimer = new ElapsedTime();
+    private boolean intakeHoldTimerStarted = false;
 
     private final RobotHardwareMap robot;
 
@@ -215,17 +219,31 @@ public class Subsystems { // fill out all subsystems
         boolean currentlyTransfer = ballPassed();
         boolean currentlyShooter = ballAtShooter();
 
-        // 1. Ball entered transfer -> Increment
+        // 1. Intake sensor hold timer (>= 75 ms -> ballCount = 4, stop pathway)
+        if (currentlyTransfer) {
+            if (!intakeHoldTimerStarted) {
+                intakeHoldTimer.reset();
+                intakeHoldTimerStarted = true;
+            }
+            if (intakeHoldTimer.milliseconds() >= 75.0) {
+                ballCount = 4;
+                robot.pathway.setPower(0); // Auto-stop pathway when full
+            }
+        } else {
+            intakeHoldTimerStarted = false;
+        }
+
+        // 2. Ball entered transfer -> Increment
         if (currentlyTransfer && !lastTransferDetected) {
             ballCount++;
         }
 
-        // 2. Guarantee at least 1 ball if sitting at shooter
+        // 3. Guarantee at least 1 ball if sitting at shooter
         if (currentlyShooter) {
             ballCount = Math.max(1, ballCount);
         }
 
-        // 3. Ball left the shooter -> Decrement (Optional)
+        // 4. Ball left the shooter -> Decrement
         if (isShooting && !currentlyShooter && lastShooterDetected) {
             ballCount = Math.max(0, ballCount - 1);
         }

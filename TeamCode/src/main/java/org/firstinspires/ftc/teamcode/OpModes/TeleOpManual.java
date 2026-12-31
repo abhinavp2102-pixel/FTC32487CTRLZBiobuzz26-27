@@ -36,10 +36,12 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.hardware.rev.RevColorSensorV3;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.Tests.RGBLightTest;
 
 /*
@@ -119,6 +121,11 @@ public class TeleOpManual extends OpMode {
 
     public double feederPower = 1;
 
+    public RevColorSensorV3 intakeSensor = null;
+    private final ElapsedTime intakeTimer = new ElapsedTime();
+    private boolean intakeTimerStarted = false;
+    public int ballCount = 0;
+
     public MultipleTelemetry tele = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
     /*
@@ -135,6 +142,7 @@ public class TeleOpManual extends OpMode {
         pathway = hardwareMap.get(DcMotorEx.class, "pathway");
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
         feeder = hardwareMap.get(DcMotorEx.class, "feeder");
+        intakeSensor = hardwareMap.get(RevColorSensorV3.class, "intake_sensor");
 
         flowerRampServo = hardwareMap.get(Servo.class, "flower_ramp_servo");
         hoodServo = hardwareMap.get(Servo.class, "hood_servo");
@@ -149,8 +157,8 @@ public class TeleOpManual extends OpMode {
          * Reduction or 90 Deg drives may require direction flips
          */
         leftFrontDrive.setDirection(DcMotor.Direction.REVERSE);
-        rightFrontDrive.setDirection(DcMotor.Direction.REVERSE);
-        leftBackDrive.setDirection(DcMotor.Direction.FORWARD);
+        rightFrontDrive.setDirection(DcMotor.Direction.FORWARD);
+        leftBackDrive.setDirection(DcMotor.Direction.REVERSE);
         rightBackDrive.setDirection(DcMotor.Direction.FORWARD);
         shooter.setDirection(DcMotorEx.Direction.REVERSE);
         feeder.setDirection(DcMotorEx.Direction.FORWARD);
@@ -221,8 +229,28 @@ public class TeleOpManual extends OpMode {
 
         mecanumDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
 
+        // --- INTAKE SENSOR & PATHWAY TIMER LOGIC ---
+        double intakeDistance = intakeSensor.getDistance(DistanceUnit.MM);
+
+        if (!Double.isNaN(intakeDistance) && intakeDistance <= 45.0) {
+            if (!intakeTimerStarted) {
+                intakeTimer.reset();
+                intakeTimerStarted = true;
+            }
+
+            if (intakeTimer.milliseconds() >= 75) {
+                ballCount = 4;
+//                pathway.setPower(0); // Stop pathway when ball sensed continuously >= 75 ms
+            }
+        } else {
+            intakeTimerStarted = false;
+            if (!gamepad1.a && !gamepad1.right_bumper) {
+                pathway.setPower(1); // Keep pathway ON otherwise
+            }
+        }
+
         if (gamepad1.b) {
-            pathway.setPower(1);
+            pathway.setPower(0.75);
         }
 
         if (gamepad1.a) {

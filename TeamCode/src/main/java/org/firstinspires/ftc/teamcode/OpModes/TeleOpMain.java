@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.OpModes;
 
+import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -64,11 +66,18 @@ public class TeleOpMain extends OpMode {
     @Override
     public void loop() {
 
-        follower.manual(
+        DrivePowers powers = ManualDrive.fieldCentric(
                 -gamepad1.left_stick_y,
                 gamepad1.left_stick_x,
-                gamepad1.right_stick_x
+                gamepad1.right_stick_x,
+                follower.pose().heading()
         );
+
+        if (powers.forward() != 0 || powers.strafe() != 0 || powers.turn() != 0) {
+            follower.manual(powers);
+        } else if (follower.mode() != Follower.Mode.HOLD) {
+            follower.hold(follower.pose());
+        }
 
         if (gamepad1.aWasPressed()) {
             if (robot.pathway.getPower() == 0) Scheduler.schedule(subsystems.pathwayOn());
