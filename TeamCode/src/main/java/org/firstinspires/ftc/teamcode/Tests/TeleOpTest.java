@@ -77,11 +77,6 @@ public class TeleOpTest extends OpMode {
     private final boolean previousDpadDown = false;
 
     public static double targetVelocity = 1550;
-
-    private double lastP = 0;
-    private double lastI = 0;
-    private double lastD = 0;
-    private double lastF = 0;
     public DcMotorEx feeder = null;
 
 

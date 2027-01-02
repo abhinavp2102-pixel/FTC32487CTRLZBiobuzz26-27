@@ -83,10 +83,10 @@ public class TeleOpManual extends OpMode {
     private final boolean previousDpadUp = false;
     private final boolean previousDpadDown = false;
 
-    public static double P = 25;
-    public static double I = 0.13;
+    public static double P = 0;
+    public static double I = 0;
     public static double D = 0;
-    public static double F = 13;
+    public static double F = 0;
 
     public static double targetVelocity = 1550;
 
